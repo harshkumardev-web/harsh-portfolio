@@ -1,0 +1,361 @@
+/* ============================================================
+   RESPONSIVE BREAKPOINTS
+   Large Desktop · Laptop · Tablet · Mobile (320px+)
+   ============================================================ */
+
+/* Large Widescreen Refinement */
+@media (min-width: 1440px) {
+  :root {
+    --container-max: 1300px;
+  }
+}
+
+/* Compact Laptop */
+@media (max-width: 1200px) {
+  .navbar__link {
+    padding: 0.34rem 0.52rem;
+    font-size: 0.78rem;
+  }
+
+  .dev-visual {
+    --visual-size: clamp(260px, 29vw, 330px);
+    width: min(100%, calc(var(--visual-size) + 115px));
+  }
+
+  .tech-card {
+    padding: 0.56rem 0.82rem 0.56rem 0.6rem;
+    gap: 0.56rem;
+  }
+
+  .tech-card__icon {
+    width: 36px;
+    height: 36px;
+    font-size: 1.2rem;
+  }
+
+  .tech-card__name {
+    font-size: 0.86rem;
+  }
+
+  .tech-card__subtitle {
+    font-size: 0.68rem;
+  }
+
+  .skills-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .services-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .footer__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Switch Navbar to Drawer Before Links Crowd */
+@media (max-width: 1120px) {
+  .navbar__links,
+  .navbar__cta {
+    display: none;
+  }
+
+  .navbar__menu-btn {
+    display: inline-flex;
+  }
+}
+
+/* Tablet */
+@media (max-width: 960px) {
+  .hero {
+    justify-content: flex-start;
+    padding-top: calc(var(--navbar-height) + 2.4rem);
+    padding-bottom: 2.5rem;
+  }
+
+  .hero__inner {
+    grid-template-columns: 1fr;
+    gap: 2.8rem;
+    text-align: center;
+  }
+
+  .hero__content {
+    align-items: center;
+    max-width: 640px;
+    margin-inline: auto;
+  }
+
+  .hero__actions {
+    justify-content: center;
+  }
+
+  .dev-visual {
+    --visual-size: clamp(260px, 50vw, 335px);
+    width: min(100%, 490px);
+    min-height: calc(var(--visual-size) + 70px);
+  }
+
+  .tech-card--top-left { top: 4%; left: 0; }
+  .tech-card--top-right { top: 8%; right: 0; }
+  .tech-card--bottom-left { bottom: 8%; left: 0; }
+  .tech-card--bottom-right { bottom: 4%; right: 0; }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .about-grid,
+  .contact-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .projects-grid,
+  .certs-grid,
+  .freelance-services-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .services-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .footer__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .footer__brand-col {
+    grid-column: span 1;
+  }
+}
+
+/* Small Tablet / Large Phone */
+@media (max-width: 720px) {
+  .skills-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .about-highlights {
+    grid-template-columns: 1fr;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .modal-stage {
+    padding: 0.9rem 2.8rem;
+  }
+
+  .modal-nav-btn {
+    width: 36px;
+    height: 36px;
+  }
+
+  .modal-nav-btn--prev { left: 0.45rem; }
+  .modal-nav-btn--next { right: 0.45rem; }
+}
+
+/* Mobile */
+@media (max-width: 560px) {
+  .hero {
+    padding-top: calc(var(--navbar-height) + 1.85rem);
+  }
+
+  .hero__badge {
+    font-size: 0.76rem;
+    padding: 0.38rem 0.85rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .hero__role {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.42rem;
+  }
+
+  .hero__actions {
+    width: 100%;
+    flex-direction: column;
+    gap: 0.8rem;
+    margin-top: 1.7rem;
+  }
+
+  .hero__actions .btn {
+    width: 100%;
+    max-width: 310px;
+  }
+
+  /* Switch floating tech cards to a crisp 2x2 grid below the glowing frame on narrow phones */
+  .dev-visual {
+    --visual-size: 220px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+    min-height: auto;
+    width: 100%;
+  }
+
+  .dev-visual__frame-shell {
+    width: 176px;
+  }
+
+  .dev-visual__cards {
+    position: static;
+    width: 100%;
+    max-width: 360px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.68rem;
+  }
+
+  .tech-card-anchor {
+    position: static;
+    transform: none;
+  }
+
+  .tech-card {
+    width: 100%;
+    justify-content: flex-start;
+    padding: 0.6rem 0.62rem;
+    gap: 0.52rem;
+    animation: none;
+  }
+
+  .tech-card__icon {
+    width: 34px;
+    height: 34px;
+    font-size: 1.15rem;
+  }
+
+  .tech-card__name {
+    font-size: 0.84rem;
+  }
+
+  .tech-card__subtitle {
+    font-size: 0.65rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .projects-grid,
+  .certs-grid,
+  .freelance-services-grid,
+  .services-grid,
+  .footer__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+  }
+
+  .stat-card {
+    padding: 1.35rem 0.9rem;
+  }
+
+  .skills-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .timeline {
+    padding-left: 1.95rem;
+  }
+
+  .timeline::before {
+    left: 8px;
+  }
+
+  .timeline-item__dot {
+    left: -1.95rem;
+    width: 18px;
+    height: 18px;
+    top: 1.5rem;
+  }
+
+  .timeline-card {
+    padding: 1.3rem;
+  }
+
+  .freelance-cta-banner {
+    padding: 1.35rem;
+  }
+
+  .freelance-cta-banner .btn {
+    width: 100%;
+  }
+
+  .profile-info-card {
+    padding: 1.4rem;
+  }
+
+  .profile-info-card__row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+  }
+
+  .profile-info-card__val {
+    text-align: left;
+  }
+
+  .modal-stage {
+    padding: 0.75rem;
+  }
+
+  .modal-nav-btn {
+    top: auto;
+    bottom: 0.75rem;
+    transform: none;
+  }
+
+  .modal-nav-btn--prev { left: 0.75rem; }
+  .modal-nav-btn--next { right: 0.75rem; }
+
+  .scroll-top-fab {
+    right: 1rem;
+    bottom: 1rem;
+    width: 42px;
+    height: 42px;
+  }
+}
+
+/* Narrow Phones (320px–420px) */
+@media (max-width: 420px) {
+  .navbar__inner {
+    gap: 0.6rem;
+  }
+
+  .navbar__brand {
+    gap: 0.5rem;
+  }
+
+  .navbar__logo-mark {
+    width: 34px;
+    height: 34px;
+    font-size: 0.86rem;
+    border-radius: 10px;
+  }
+
+  .navbar__brand-text {
+    font-size: 0.96rem;
+  }
+
+  .navbar__actions {
+    gap: 0.5rem;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 360px) {
+  .dev-visual__cards {
+    grid-template-columns: 1fr;
+    max-width: 240px;
+  }
+}

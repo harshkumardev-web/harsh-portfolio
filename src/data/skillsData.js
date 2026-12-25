@@ -1,0 +1,101 @@
+// Editable skills & categories data.
+// No invented skill percentages are included — keep descriptions accurate to your expertise.
+
+export const SKILL_CATEGORIES = [
+  'All',
+  'Frontend Development',
+  'Programming',
+  'Development Tools',
+  'Other Technologies',
+];
+
+export const SKILLS_DATA = [
+  {
+    id: 'html5',
+    name: 'HTML5',
+    category: 'Frontend Development',
+    description: 'Semantic markup, accessible document structure, and SEO-friendly layouts.',
+    iconKey: 'html5',
+    accent: '#ff6b3d',
+  },
+  {
+    id: 'css3',
+    name: 'CSS3',
+    category: 'Frontend Development',
+    description: 'Modern Flexbox, Grid, custom properties, glassmorphism, and smooth animations.',
+    iconKey: 'css3',
+    accent: '#38bdf8',
+  },
+  {
+    id: 'reactjs',
+    name: 'React.js',
+    category: 'Frontend Development',
+    description: 'Reusable component architecture, hooks, state management, and fast SPA interfaces.',
+    iconKey: 'react',
+    accent: '#61dafb',
+  },
+  {
+    id: 'responsive',
+    name: 'Responsive Web Design',
+    category: 'Frontend Development',
+    description: 'Fluid mobile-first layouts tested cleanly across desktop, tablet, and phone screens.',
+    iconKey: 'responsive',
+    accent: '#c084fc',
+  },
+  {
+    id: 'javascript',
+    name: 'JavaScript ES6+',
+    category: 'Programming',
+    description: 'Modern syntax, DOM manipulation, async workflows, modular code, and interactivity.',
+    iconKey: 'javascript',
+    accent: '#facc15',
+  },
+  {
+    id: 'git',
+    name: 'Git',
+    category: 'Development Tools',
+    description: 'Version control, branching workflows, clean commits, and safe code collaboration.',
+    iconKey: 'git',
+    accent: '#f97316',
+  },
+  {
+    id: 'github',
+    name: 'GitHub',
+    category: 'Development Tools',
+    description: 'Repository management, pull requests, issue tracking, and project deployment workflows.',
+    iconKey: 'github',
+    accent: '#e2e8f0',
+  },
+  {
+    id: 'vercel',
+    name: 'Vercel',
+    category: 'Development Tools',
+    description: 'Fast frontend deployments, Git-connected builds, preview URLs, and hosting.',
+    iconKey: 'vercel',
+    accent: '#e2e8f0',
+  },
+  {
+    id: 'netlify',
+    name: 'Netlify',
+    category: 'Development Tools',
+    description: 'Continuous deployment, static site hosting, custom domains, and build workflows.',
+    iconKey: 'netlify',
+    accent: '#2dd4bf',
+  },
+  {
+    id: 'wordpress',
+    name: 'WordPress',
+    category: 'Other Technologies',
+    description: 'Building customizable business websites, themes, plugins, and content-managed pages.',
+    iconKey: 'wordpress',
+    accent: '#38bdf8',
+  },
+  {
+    id: 'ai-tools',
+    name: 'AI Development Tools',
+    category: 'Other Technologies',
+    description: 'AI-assisted debugging, rapid prototyping, code refactoring, and workflow productivity.',
+    iconKey: 'ai',
+    accent: '#d946ef',
+  },
+];
