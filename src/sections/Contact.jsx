@@ -207,21 +207,44 @@ function Contact({ prefillSubject = '', onClearPrefill, onNotify }) {
     setSubmitting(true);
     setStatus(null);
 
-    const payload = {
-      fullName: form.fullName.trim(),
-      email: form.email.trim(),
-      phone: form.phone.trim(),
-      company: form.company.trim(),
-      service: form.service,
-      budget: form.budget,
-      timeline: form.timeline,
-      subject: form.subject.trim(),
-      message: form.message.trim(),
-      website: form.website,
-      submissionId: submissionIdRef.current,
-    };
-
     try {
+      // Check /api/health (HTTP 200) first so unconfigured deployments show an honest
+      // notice + direct contact links without triggering browser 503/429 console errors.
+      const healthRes = await fetch('/api/health', { method: 'GET', cache: 'no-store' }).catch(() => null);
+      if (healthRes && healthRes.ok) {
+        const health = await healthRes.json().catch(() => null);
+        if (
+          health?.integrations &&
+          !health.integrations.resendEmail &&
+          !health.integrations.whatsappCloud
+        ) {
+          const directMessage = encodeURIComponent(
+            `Hi Harsh, I'm ${form.fullName.trim()}.\nService: ${form.service}\nPhone: ${form.phone.trim()}\nEmail: ${form.email.trim()}\n\n${form.message.trim()}`
+          );
+          setStatus({
+            type: 'info',
+            message:
+              'Automated email & WhatsApp notifications are not configured on the server yet. Please reach out directly using WhatsApp or Email below.',
+            whatsappUrl: rawPhone ? `https://wa.me/91${rawPhone}?text=${directMessage}` : '',
+          });
+          return;
+        }
+      }
+
+      const payload = {
+        fullName: form.fullName.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim(),
+        company: form.company.trim(),
+        service: form.service,
+        budget: form.budget,
+        timeline: form.timeline,
+        subject: form.subject.trim(),
+        message: form.message.trim(),
+        website: form.website,
+        submissionId: submissionIdRef.current,
+      };
+
       const response = await fetch(CONTACT_CONFIG.formEndpoint, {
         method: 'POST',
         headers: {

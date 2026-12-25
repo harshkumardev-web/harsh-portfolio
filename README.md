@@ -7,12 +7,12 @@ Personal portfolio website for **Harsh Kumar** (Frontend / React Developer), bui
 - **Dark & Light Themes** — Obsidian black / neon violet dark mode and crisp white / soft lavender light mode with `localStorage` persistence.
 - **Responsive Design** — Optimized across desktop, laptop, tablet, and mobile devices with smooth navigation, scroll-spy highlighting, and a `Services` dropdown menu.
 - **Sections** — Hero (with floating tech cards & CV download), About Me (interactive profile card), Skills (category filter tabs), Projects, Certificates & Achievements (uncropped lightbox viewer), Work Experience (`SMART ITBOX`, `FINTECH WHEELS PRIVATE LIMITED`), Freelance Website Development with **Interactive Client Showcases** (Desktop/Tablet/Mobile viewport switching + 3D preview tilt), Services (8 frontend, React, CRM, and ERP offerings), Contact Form, and 4-column Footer.
-- **Backend Enquiry API (`POST /api/contact`)** — Vercel Serverless Function with server-side validation, honeypot spam protection, CORS allowlist, Upstash Redis rate limiting & idempotency (with in-memory fallback), Google Sheets lead storage, Resend HTML email notifications, and WhatsApp Click-to-Chat URL generation.
+- **Backend Enquiry API (`POST /api/contact`)** — Vercel Serverless Function with server-side validation, honeypot spam protection, CORS allowlist, Upstash Redis rate limiting & idempotency (with in-memory fallback), Resend HTML email notifications, official Meta WhatsApp Cloud API owner alerts, and visitor WhatsApp Click-to-Chat links.
 
 ## Tech Stack
 
 - **Frontend:** React 19, Vite 6, HTML5, CSS3, JavaScript (ES6+), Framer Motion, Lucide React, React Icons
-- **Backend:** Node.js, Vercel Serverless Functions, Resend API, Google Sheets API v4 (`google-auth-library`), Upstash Redis REST API
+- **Backend:** Node.js, Vercel Serverless Functions, Resend API, Meta WhatsApp Cloud API, Upstash Redis REST API
 
 ## Project Structure
 

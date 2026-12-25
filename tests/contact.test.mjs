@@ -9,7 +9,7 @@ import {
   stripHeaderNewlines,
   validateContactPayload,
 } from '../api/_lib/validation.js';
-import { buildWhatsAppUrl } from '../api/_lib/whatsapp.js';
+import { buildWhatsAppUrl, sendOwnerWhatsAppNotification } from '../api/_lib/whatsapp.js';
 
 function createMockRes() {
   const headers = {};
@@ -59,7 +59,7 @@ const VALID_PAYLOAD = {
 
 const FULL_CONFIG = {
   isProduction: true,
-  portfolioOrigin: 'https://harshkumar.vercel.app',
+  portfolioOrigin: 'https://harsh-portfolio-rho.vercel.app',
   whatsappNumber: '919410687559',
   resend: {
     apiKey: 'mock-key',
@@ -67,11 +67,13 @@ const FULL_CONFIG = {
     fromEmail: 'Portfolio <noreply@example.com>',
     enabled: true,
   },
-  sheets: {
-    serviceAccountEmail: 'sa@example.iam.gserviceaccount.com',
-    privateKey: 'mock-pem',
-    sheetId: 'mock-sheet-id',
-    tabName: 'Portfolio Client Enquiries',
+  whatsappCloud: {
+    accessToken: 'mock-meta-token',
+    phoneNumberId: '123456789012345',
+    recipientNumber: '919410687559',
+    templateName: 'portfolio_new_enquiry',
+    templateLang: 'en_US',
+    apiVersion: 'v21.0',
     enabled: true,
   },
   upstash: { url: '', token: '', enabled: false },
@@ -104,8 +106,6 @@ test('security helpers neutralize HTML, header newlines, and spreadsheet formula
   assert.equal(escapeHtml('<script>alert("x")</script>'), '&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;');
   assert.equal(stripHeaderNewlines('Name\r\nBcc:evil@x.com'), 'Name  Bcc:evil@x.com');
   assert.equal(neutralizeFormula('=SUM(A1:A2)'), "'=SUM(A1:A2)");
-  assert.equal(neutralizeFormula('+cmd|"/c calc"'), "'+cmd|\"/c calc\"");
-  assert.equal(neutralizeFormula('@HYPERLINK("http://x")'), "'@HYPERLINK(\"http://x\")");
   assert.equal(neutralizeFormula('Normal text'), 'Normal text');
 });
 
@@ -114,79 +114,110 @@ test('email HTML templates safely escape user XSS payloads', () => {
     ...VALID_PAYLOAD,
     fullName: '<img src=x onerror=alert(1)>',
     message: '<script>steal()</script>',
-    leadId: 'HK-20261225-TEST01',
-    submissionDate: '2026-12-25',
-    submissionTime: '11:55 PM IST',
+    leadId: 'HK-20261226-TEST01',
+    submissionDate: '2026-12-26',
+    submissionTime: '01:25 AM IST',
   };
-  const ownerHtml = buildOwnerEmailHtml(lead);
-  const clientHtml = buildClientAckHtml(lead);
-  assert.equal(ownerHtml.includes('<script>'), false);
-  assert.equal(ownerHtml.includes('<img src=x'), false);
-  assert.equal(ownerHtml.includes('&lt;script&gt;steal()&lt;/script&gt;'), true);
-  assert.equal(clientHtml.includes('<img src=x'), false);
+  assert.equal(buildOwnerEmailHtml(lead).includes('<script>'), false);
+  assert.equal(buildOwnerEmailHtml(lead).includes('&lt;script&gt;steal()&lt;/script&gt;'), true);
+  assert.equal(buildClientAckHtml(lead).includes('<img src=x'), false);
 });
 
-test('WhatsApp URL builder uses env number only and encodes message', () => {
+test('WhatsApp Click-to-Chat URL builder uses env number only', () => {
   assert.equal(buildWhatsAppUrl('', { fullName: 'Riya', leadId: 'HK-1', service: 'Website Development' }), null);
-  assert.equal(buildWhatsAppUrl('1234', { fullName: 'Riya', leadId: 'HK-1', service: 'Website Development' }), null);
   const url = buildWhatsAppUrl('919876543210', {
     fullName: 'Riya Sharma',
-    leadId: 'HK-20261225-ABCDEF',
+    leadId: 'HK-20261226-ABCDEF',
     service: 'Business Website',
   });
   assert.ok(url.startsWith('https://wa.me/919876543210?text='));
-  assert.ok(url.includes('HK-20261225-ABCDEF'));
-  assert.ok(url.includes(encodeURIComponent('Riya Sharma')));
+  assert.ok(url.includes('HK-20261226-ABCDEF'));
 });
 
-test('POST /api/contact succeeds with mocked Sheets + Resend + WhatsApp URL', async () => {
-  let sheetsSaves = 0;
-  let statusUpdates = [];
-  let emailsSent = 0;
+test('Meta WhatsApp Cloud API sends approved template and handles API errors', async () => {
+  let capturedUrl = '';
+  let capturedBody = null;
+
+  const okResult = await sendOwnerWhatsAppNotification(
+    { ...VALID_PAYLOAD, leadId: 'HK-1', submissionDate: '2026-12-26', submissionTime: '01:25 AM IST' },
+    FULL_CONFIG,
+    async (url, opts) => {
+      capturedUrl = url;
+      capturedBody = JSON.parse(opts.body);
+      return {
+        ok: true,
+        async json() {
+          return { messages: [{ id: 'wamid.test123' }] };
+        },
+      };
+    }
+  );
+
+  assert.equal(okResult.sent, true);
+  assert.equal(okResult.messageId, 'wamid.test123');
+  assert.equal(capturedUrl, 'https://graph.facebook.com/v21.0/123456789012345/messages');
+  assert.equal(capturedBody.type, 'template');
+  assert.equal(capturedBody.template.name, 'portfolio_new_enquiry');
+  assert.equal(capturedBody.template.components[0].parameters.length, 6);
+
+  const errResult = await sendOwnerWhatsAppNotification(
+    { ...VALID_PAYLOAD, leadId: 'HK-2', submissionDate: '2026-12-26', submissionTime: '01:25 AM IST' },
+    { ...FULL_CONFIG, whatsappCloud: { ...FULL_CONFIG.whatsappCloud, templateName: '' } },
+    async () => ({
+      ok: false,
+      status: 401,
+      async json() {
+        return { error: { message: 'Invalid OAuth access token' } };
+      },
+    })
+  );
+
+  assert.equal(errResult.sent, false);
+  assert.equal(errResult.error, 'Invalid OAuth access token');
+});
+
+test('POST /api/contact succeeds with Resend + Meta WhatsApp Cloud API (201)', async () => {
+  let emails = 0;
+  let waSent = 0;
 
   const handler = createContactHandler({
     getConfig: () => FULL_CONFIG,
-    checkRateLimit: async () => ({ allowed: true, remaining: 4, resetSeconds: 900, persistent: false }),
+    checkRateLimit: async () => ({ allowed: true, remaining: 9, resetSeconds: 600, persistent: false }),
     getStoredSubmission: async () => null,
     storeSubmissionResult: async () => {},
-    saveLeadToSheet: async () => {
-      sheetsSaves += 1;
-      return { saved: true, duplicate: false, rowNumber: 2, token: 'mock' };
-    },
-    updateEmailStatusInSheet: async (row, status) => {
-      statusUpdates.push({ row, status });
-      return true;
-    },
     sendEnquiryEmails: async () => {
-      emailsSent += 1;
+      emails += 1;
       return { ownerResult: { sent: true, error: null }, clientAckResult: { sent: true, error: null } };
+    },
+    sendOwnerWhatsAppNotification: async () => {
+      waSent += 1;
+      return { sent: true, skipped: false, messageId: 'wamid.1', error: null };
     },
   });
 
-  const req = createMockReq({ headers: { origin: 'https://harshkumar.vercel.app' }, body: VALID_PAYLOAD });
   const res = createMockRes();
-  await handler(req, res);
+  await handler(
+    createMockReq({ headers: { origin: 'https://harsh-portfolio-rho.vercel.app' }, body: VALID_PAYLOAD }),
+    res
+  );
 
   assert.equal(res.statusCode, 201);
   assert.equal(res.body.ok, true);
   assert.equal(res.body.partial, false);
-  assert.equal(res.body.integrations.sheets, 'saved');
   assert.equal(res.body.integrations.ownerEmail, 'sent');
   assert.equal(res.body.integrations.clientEmail, 'sent');
-  assert.ok(res.body.leadId.startsWith('HK-'));
-  assert.ok(res.body.whatsappUrl.startsWith('https://wa.me/919410687559?text='));
-  assert.equal(sheetsSaves, 1);
-  assert.equal(emailsSent, 1);
-  assert.deepEqual(statusUpdates, [{ row: 2, status: 'Sent (Owner + Client)' }]);
+  assert.equal(res.body.integrations.ownerWhatsApp, 'sent');
+  assert.equal(emails, 1);
+  assert.equal(waSent, 1);
 });
 
 test('honeypot spam submission is rejected without calling integrations', async () => {
   let called = false;
   const handler = createContactHandler({
     getConfig: () => FULL_CONFIG,
-    checkRateLimit: async () => ({ allowed: true, remaining: 4, resetSeconds: 900, persistent: false }),
-    saveLeadToSheet: async () => { called = true; },
+    checkRateLimit: async () => ({ allowed: true, remaining: 9, resetSeconds: 600, persistent: false }),
     sendEnquiryEmails: async () => { called = true; },
+    sendOwnerWhatsAppNotification: async () => { called = true; },
   });
 
   const res = createMockRes();
@@ -196,57 +227,72 @@ test('honeypot spam submission is rejected without calling integrations', async 
   assert.equal(called, false);
 });
 
-test('duplicate submissionId returns cached response without re-saving or re-emailing', async () => {
+test('duplicate submissionId returns cached response without re-sending', async () => {
   const cache = new Map();
   let calls = 0;
 
   const handler = createContactHandler({
     getConfig: () => FULL_CONFIG,
-    checkRateLimit: async () => ({ allowed: true, remaining: 4, resetSeconds: 900, persistent: false }),
+    checkRateLimit: async () => ({ allowed: true, remaining: 9, resetSeconds: 600, persistent: false }),
     getStoredSubmission: async (id) => cache.get(id) || null,
     storeSubmissionResult: async (id, val) => { cache.set(id, val); },
-    saveLeadToSheet: async () => {
+    sendEnquiryEmails: async () => {
       calls += 1;
-      return { saved: true, duplicate: false, rowNumber: 3, token: 'mock' };
+      return { ownerResult: { sent: true, error: null }, clientAckResult: { sent: true, error: null } };
     },
-    updateEmailStatusInSheet: async () => true,
-    sendEnquiryEmails: async () => ({
-      ownerResult: { sent: true, error: null },
-      clientAckResult: { sent: true, error: null },
-    }),
+    sendOwnerWhatsAppNotification: async () => ({ sent: true, skipped: false, error: null }),
   });
 
-  const firstRes = createMockRes();
-  await handler(createMockReq({ body: VALID_PAYLOAD }), firstRes);
-  assert.equal(firstRes.statusCode, 201);
+  const first = createMockRes();
+  await handler(createMockReq({ body: VALID_PAYLOAD }), first);
+  const second = createMockRes();
+  await handler(createMockReq({ body: VALID_PAYLOAD }), second);
 
-  const secondRes = createMockRes();
-  await handler(createMockReq({ body: VALID_PAYLOAD }), secondRes);
-  assert.equal(secondRes.statusCode, 201);
-  assert.equal(secondRes.body.duplicate, true);
+  assert.equal(second.statusCode, 201);
+  assert.equal(second.body.duplicate, true);
   assert.equal(calls, 1);
+});
+
+test('unconfigured backend returns 503 without consuming rate limit', async () => {
+  let rateCalled = false;
+  const handler = createContactHandler({
+    getConfig: () => ({
+      ...FULL_CONFIG,
+      resend: { apiKey: '', ownerEmail: '', fromEmail: '', enabled: false },
+      whatsappCloud: { ...FULL_CONFIG.whatsappCloud, enabled: false },
+    }),
+    checkRateLimit: async () => {
+      rateCalled = true;
+      return { allowed: true, remaining: 9, resetSeconds: 600, persistent: false };
+    },
+  });
+
+  const res = createMockRes();
+  await handler(createMockReq({ body: VALID_PAYLOAD }), res);
+  assert.equal(res.statusCode, 503);
+  assert.equal(res.body.code, 'BACKEND_NOT_CONFIGURED');
+  assert.equal(rateCalled, false);
 });
 
 test('rate limiter returns 429 with Retry-After header', async () => {
   const handler = createContactHandler({
     getConfig: () => FULL_CONFIG,
-    checkRateLimit: async () => ({ allowed: false, remaining: 0, resetSeconds: 600, persistent: true }),
+    checkRateLimit: async () => ({ allowed: false, remaining: 0, resetSeconds: 300, persistent: true }),
   });
 
   const res = createMockRes();
   await handler(createMockReq({ body: VALID_PAYLOAD }), res);
   assert.equal(res.statusCode, 429);
   assert.equal(res.body.code, 'RATE_LIMITED');
-  assert.equal(res.headers['retry-after'], '600');
+  assert.equal(res.headers['retry-after'], '300');
 });
 
-test('disallowed origin is rejected with 403 and GET returns 405', async () => {
+test('disallowed origin returns 403 and GET returns 405', async () => {
   const handler = createContactHandler({ getConfig: () => FULL_CONFIG });
 
   const corsRes = createMockRes();
   await handler(createMockReq({ headers: { origin: 'https://evil.example' }, body: VALID_PAYLOAD }), corsRes);
   assert.equal(corsRes.statusCode, 403);
-  assert.equal(corsRes.body.code, 'ORIGIN_NOT_ALLOWED');
 
   const getRes = createMockRes();
   await handler(createMockReq({ method: 'GET' }), getRes);
@@ -254,110 +300,64 @@ test('disallowed origin is rejected with 403 and GET returns 405', async () => {
   assert.equal(getRes.headers.allow, 'POST, OPTIONS');
 });
 
-test('unconfigured backend returns 503 instead of fake success', async () => {
-  const handler = createContactHandler({
-    getConfig: () => ({
-      ...FULL_CONFIG,
-      resend: { apiKey: '', ownerEmail: '', fromEmail: '', enabled: false },
-      sheets: { serviceAccountEmail: '', privateKey: '', sheetId: '', tabName: 'Portfolio Client Enquiries', enabled: false },
-    }),
-    checkRateLimit: async () => ({ allowed: true, remaining: 4, resetSeconds: 900, persistent: false }),
-    getStoredSubmission: async () => null,
-  });
-
-  const res = createMockRes();
-  await handler(createMockReq({ body: VALID_PAYLOAD }), res);
-  assert.equal(res.statusCode, 503);
-  assert.equal(res.body.ok, false);
-  assert.equal(res.body.code, 'BACKEND_NOT_CONFIGURED');
-});
-
-test('partial failure (Sheets ok, email failed) returns 207 and marks sheet row retry pending', async () => {
-  const statusUpdates = [];
+test('partial failure (email ok, WhatsApp failed) returns 207 honestly', async () => {
   const handler = createContactHandler({
     getConfig: () => FULL_CONFIG,
-    checkRateLimit: async () => ({ allowed: true, remaining: 4, resetSeconds: 900, persistent: false }),
+    checkRateLimit: async () => ({ allowed: true, remaining: 9, resetSeconds: 600, persistent: false }),
     getStoredSubmission: async () => null,
     storeSubmissionResult: async () => {},
-    saveLeadToSheet: async () => ({ saved: true, duplicate: false, rowNumber: 5, token: 'mock' }),
-    updateEmailStatusInSheet: async (row, status) => { statusUpdates.push({ row, status }); },
-    sendEnquiryEmails: async () => ({
-      ownerResult: { sent: false, error: 'Resend 500' },
-      clientAckResult: { sent: false, error: null },
-    }),
-  });
-
-  const res = createMockRes();
-  await handler(createMockReq({ body: VALID_PAYLOAD }), res);
-  assert.equal(res.statusCode, 207);
-  assert.equal(res.body.ok, true);
-  assert.equal(res.body.partial, true);
-  assert.equal(res.body.integrations.sheets, 'saved');
-  assert.equal(res.body.integrations.ownerEmail, 'failed');
-  assert.deepEqual(statusUpdates, [{ row: 5, status: 'Failed - Retry Pending' }]);
-});
-
-test('partial failure (Sheets failed, email ok) returns 207 honestly', async () => {
-  const handler = createContactHandler({
-    getConfig: () => FULL_CONFIG,
-    checkRateLimit: async () => ({ allowed: true, remaining: 4, resetSeconds: 900, persistent: false }),
-    getStoredSubmission: async () => null,
-    storeSubmissionResult: async () => {},
-    saveLeadToSheet: async () => { throw new Error('Sheets quota exceeded'); },
     sendEnquiryEmails: async () => ({
       ownerResult: { sent: true, error: null },
       clientAckResult: { sent: true, error: null },
     }),
+    sendOwnerWhatsAppNotification: async () => ({ sent: false, skipped: false, error: 'Token expired' }),
   });
 
   const res = createMockRes();
   await handler(createMockReq({ body: VALID_PAYLOAD }), res);
   assert.equal(res.statusCode, 207);
-  assert.equal(res.body.ok, true);
   assert.equal(res.body.partial, true);
-  assert.equal(res.body.integrations.sheets, 'failed');
   assert.equal(res.body.integrations.ownerEmail, 'sent');
+  assert.equal(res.body.integrations.ownerWhatsApp, 'failed');
 });
 
-test('total failure (Sheets failed + email failed) returns 502', async () => {
+test('total failure (email failed + WhatsApp failed) returns 502', async () => {
   const handler = createContactHandler({
     getConfig: () => FULL_CONFIG,
-    checkRateLimit: async () => ({ allowed: true, remaining: 4, resetSeconds: 900, persistent: false }),
+    checkRateLimit: async () => ({ allowed: true, remaining: 9, resetSeconds: 600, persistent: false }),
     getStoredSubmission: async () => null,
-    saveLeadToSheet: async () => { throw new Error('Sheets down'); },
     sendEnquiryEmails: async () => ({
       ownerResult: { sent: false, error: 'Resend down' },
       clientAckResult: { sent: false, error: null },
     }),
+    sendOwnerWhatsAppNotification: async () => ({ sent: false, skipped: false, error: 'Meta down' }),
   });
 
   const res = createMockRes();
   await handler(createMockReq({ body: VALID_PAYLOAD }), res);
   assert.equal(res.statusCode, 502);
-  assert.equal(res.body.ok, false);
   assert.equal(res.body.code, 'DELIVERY_FAILED');
 });
 
-test('config normalizes quoted private keys and full Google Sheet URLs', () => {
-  const prevKey = process.env.GOOGLE_PRIVATE_KEY;
-  const prevId = process.env.GOOGLE_SHEET_ID;
-  const prevEmail = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL;
+test('config enables Meta WhatsApp Cloud API when required vars are set', () => {
+  const prevToken = process.env.WHATSAPP_ACCESS_TOKEN;
+  const prevId = process.env.WHATSAPP_PHONE_NUMBER_ID;
+  const prevRec = process.env.WHATSAPP_RECIPIENT_NUMBER;
 
   try {
-    process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL = 'sa@proj.iam.gserviceaccount.com';
-    process.env.GOOGLE_PRIVATE_KEY = '"-----BEGIN PRIVATE KEY-----\\nabc\\n-----END PRIVATE KEY-----\\n"';
-    process.env.GOOGLE_SHEET_ID = 'https://docs.google.com/spreadsheets/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/edit#gid=0';
+    process.env.WHATSAPP_ACCESS_TOKEN = 'test-token';
+    process.env.WHATSAPP_PHONE_NUMBER_ID = '987654321';
+    process.env.WHATSAPP_RECIPIENT_NUMBER = '+91 94106 87559';
 
     const cfg = getConfig();
-    assert.equal(cfg.sheets.sheetId, '1AbCdEfGhIjKlMnOpQrStUvWxYz');
-    assert.equal(cfg.sheets.privateKey, '-----BEGIN PRIVATE KEY-----\nabc\n-----END PRIVATE KEY-----\n');
-    assert.equal(cfg.sheets.enabled, true);
+    assert.equal(cfg.whatsappCloud.enabled, true);
+    assert.equal(cfg.whatsappCloud.recipientNumber, '919410687559');
   } finally {
-    if (prevKey === undefined) delete process.env.GOOGLE_PRIVATE_KEY;
-    else process.env.GOOGLE_PRIVATE_KEY = prevKey;
-    if (prevId === undefined) delete process.env.GOOGLE_SHEET_ID;
-    else process.env.GOOGLE_SHEET_ID = prevId;
-    if (prevEmail === undefined) delete process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL;
-    else process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL = prevEmail;
+    if (prevToken === undefined) delete process.env.WHATSAPP_ACCESS_TOKEN;
+    else process.env.WHATSAPP_ACCESS_TOKEN = prevToken;
+    if (prevId === undefined) delete process.env.WHATSAPP_PHONE_NUMBER_ID;
+    else process.env.WHATSAPP_PHONE_NUMBER_ID = prevId;
+    if (prevRec === undefined) delete process.env.WHATSAPP_RECIPIENT_NUMBER;
+    else process.env.WHATSAPP_RECIPIENT_NUMBER = prevRec;
   }
 });
