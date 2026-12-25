@@ -5,7 +5,20 @@ function readEnv(name) {
 
 function normalizePrivateKey(rawKey) {
   if (!rawKey) return '';
-  return rawKey.replace(/\\n/g, '\n');
+  let key = rawKey;
+  if (
+    (key.startsWith('"') && key.endsWith('"')) ||
+    (key.startsWith("'") && key.endsWith("'"))
+  ) {
+    key = key.slice(1, -1);
+  }
+  return key.replace(/\\r\\n/g, '\n').replace(/\\n/g, '\n').replace(/\r\n/g, '\n');
+}
+
+function normalizeSheetId(rawSheetId) {
+  if (!rawSheetId) return '';
+  const urlMatch = rawSheetId.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+  return urlMatch ? urlMatch[1] : rawSheetId;
 }
 
 export function getConfig() {
@@ -15,7 +28,7 @@ export function getConfig() {
 
   const googleServiceAccountEmail = readEnv('GOOGLE_SERVICE_ACCOUNT_EMAIL');
   const googlePrivateKey = normalizePrivateKey(readEnv('GOOGLE_PRIVATE_KEY'));
-  const googleSheetId = readEnv('GOOGLE_SHEET_ID');
+  const googleSheetId = normalizeSheetId(readEnv('GOOGLE_SHEET_ID'));
   const googleSheetTab = readEnv('GOOGLE_SHEET_TAB') || 'Portfolio Client Enquiries';
 
   const whatsappNumber = readEnv('WHATSAPP_NUMBER');

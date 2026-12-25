@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createContactHandler } from '../api/contact.js';
+import { getConfig } from '../api/_lib/config.js';
 import { buildClientAckHtml, buildOwnerEmailHtml } from '../api/_lib/email.js';
 import {
   escapeHtml,
@@ -335,4 +336,28 @@ test('total failure (Sheets failed + email failed) returns 502', async () => {
   assert.equal(res.statusCode, 502);
   assert.equal(res.body.ok, false);
   assert.equal(res.body.code, 'DELIVERY_FAILED');
+});
+
+test('config normalizes quoted private keys and full Google Sheet URLs', () => {
+  const prevKey = process.env.GOOGLE_PRIVATE_KEY;
+  const prevId = process.env.GOOGLE_SHEET_ID;
+  const prevEmail = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL;
+
+  try {
+    process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL = 'sa@proj.iam.gserviceaccount.com';
+    process.env.GOOGLE_PRIVATE_KEY = '"-----BEGIN PRIVATE KEY-----\\nabc\\n-----END PRIVATE KEY-----\\n"';
+    process.env.GOOGLE_SHEET_ID = 'https://docs.google.com/spreadsheets/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/edit#gid=0';
+
+    const cfg = getConfig();
+    assert.equal(cfg.sheets.sheetId, '1AbCdEfGhIjKlMnOpQrStUvWxYz');
+    assert.equal(cfg.sheets.privateKey, '-----BEGIN PRIVATE KEY-----\nabc\n-----END PRIVATE KEY-----\n');
+    assert.equal(cfg.sheets.enabled, true);
+  } finally {
+    if (prevKey === undefined) delete process.env.GOOGLE_PRIVATE_KEY;
+    else process.env.GOOGLE_PRIVATE_KEY = prevKey;
+    if (prevId === undefined) delete process.env.GOOGLE_SHEET_ID;
+    else process.env.GOOGLE_SHEET_ID = prevId;
+    if (prevEmail === undefined) delete process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL;
+    else process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL = prevEmail;
+  }
 });

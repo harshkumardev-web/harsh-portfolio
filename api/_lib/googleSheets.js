@@ -121,7 +121,7 @@ async function findRowByLeadId(sheetId, tabName, leadId, token, fetchImpl) {
 }
 
 function extractRowNumber(updatedRange) {
-  const match = String(updatedRange || '').match(/![A-Z]+(\d+):/);
+  const match = String(updatedRange || '').match(/![A-Z]+(\d+)(?::|$)/);
   return match ? Number(match[1]) : null;
 }
 
