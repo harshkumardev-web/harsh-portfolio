@@ -1,4 +1,31 @@
-# Portfolio Backend Setup & Deployment Guide
+I have already deployed my portfolio backend on Vercel.
+
+I want to complete my Contact / Enquiry Form integration with three notification channels:
+
+1. Google Sheets – Save every client enquiry.
+2. Resend – Send an email notification to my personal email.
+3. WhatsApp – Send an automatic WhatsApp notification to my personal WhatsApp number whenever a new enquiry is submitted.
+
+My requirements:
+
+- Keep my existing portfolio UI and design unchanged.
+- Keep the existing backend architecture wherever possible.
+- Use the official Meta WhatsApp Cloud API for WhatsApp notifications.
+- Integrate Google Sheets and Resend properly.
+- Configure all required environment variables in Vercel.
+- Never expose API keys, access tokens, or secrets in frontend code or GitHub.
+- Make sure .env.local is excluded from GitHub.
+- Update .env.example with placeholder variable names only.
+- Add proper error handling and logging.
+- Do not report success if any notification integration fails.
+- Ensure the enquiry is saved even if one notification service fails, wherever technically possible.
+
+FIRST:
+Inspect BACKEND_SETUP.md, package.json, existing backend API routes and current integrations.
+
+Explain all required credentials and setup steps before changing the code.
+
+Do not invent credentials or replace my existing backend without a valid reason.# Portfolio Backend Setup & Deployment Guide
 
 This backend adds secure lead capture, Google Sheets storage, Resend email notifications, persistent rate limiting, duplicate protection, and WhatsApp Click-to-Chat to Harsh Kumar's React + Vite portfolio—without redesigning or modifying existing UI sections.
 

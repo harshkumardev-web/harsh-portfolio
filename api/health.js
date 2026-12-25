@@ -14,10 +14,10 @@ export default function healthHandler(req, res) {
     ok: true,
     service: 'portfolio-contact-api',
     integrations: {
-      googleSheets: config.sheets.enabled,
       resendEmail: config.resend.enabled,
+      whatsappCloud: config.whatsappCloud.enabled,
+      whatsappClickToChat: Boolean(config.whatsappNumber.replace(/\D/g, '').length >= 10),
       persistentRateLimit: config.upstash.enabled,
-      whatsappConfigured: Boolean(config.whatsappNumber.replace(/\D/g, '').length >= 10),
     },
   });
 }

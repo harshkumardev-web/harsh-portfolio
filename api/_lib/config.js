@@ -3,35 +3,22 @@ function readEnv(name) {
   return typeof value === 'string' ? value.trim() : '';
 }
 
-function normalizePrivateKey(rawKey) {
-  if (!rawKey) return '';
-  let key = rawKey;
-  if (
-    (key.startsWith('"') && key.endsWith('"')) ||
-    (key.startsWith("'") && key.endsWith("'"))
-  ) {
-    key = key.slice(1, -1);
-  }
-  return key.replace(/\\r\\n/g, '\n').replace(/\\n/g, '\n').replace(/\r\n/g, '\n');
-}
-
-function normalizeSheetId(rawSheetId) {
-  if (!rawSheetId) return '';
-  const urlMatch = rawSheetId.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
-  return urlMatch ? urlMatch[1] : rawSheetId;
-}
-
 export function getConfig() {
   const resendApiKey = readEnv('RESEND_API_KEY');
   const ownerEmail = readEnv('OWNER_EMAIL');
   const fromEmail = readEnv('FROM_EMAIL');
 
-  const googleServiceAccountEmail = readEnv('GOOGLE_SERVICE_ACCOUNT_EMAIL');
-  const googlePrivateKey = normalizePrivateKey(readEnv('GOOGLE_PRIVATE_KEY'));
-  const googleSheetId = normalizeSheetId(readEnv('GOOGLE_SHEET_ID'));
-  const googleSheetTab = readEnv('GOOGLE_SHEET_TAB') || 'Portfolio Client Enquiries';
-
+  // Visitor Click-to-Chat number (digits only, e.g., 919410687559)
   const whatsappNumber = readEnv('WHATSAPP_NUMBER');
+
+  // Official Meta WhatsApp Cloud API (automatic owner notification)
+  const whatsappAccessToken = readEnv('WHATSAPP_ACCESS_TOKEN');
+  const whatsappPhoneNumberId = readEnv('WHATSAPP_PHONE_NUMBER_ID');
+  const whatsappRecipientNumber = readEnv('WHATSAPP_RECIPIENT_NUMBER') || whatsappNumber;
+  const whatsappTemplateName = readEnv('WHATSAPP_TEMPLATE_NAME');
+  const whatsappTemplateLang = readEnv('WHATSAPP_TEMPLATE_LANG') || 'en_US';
+  const whatsappApiVersion = readEnv('WHATSAPP_API_VERSION') || 'v21.0';
+
   const portfolioOrigin = readEnv('PORTFOLIO_ORIGIN');
 
   const upstashRedisUrl = readEnv('UPSTASH_REDIS_REST_URL').replace(/\/+$/, '');
@@ -50,12 +37,18 @@ export function getConfig() {
       fromEmail,
       enabled: Boolean(resendApiKey && ownerEmail && fromEmail),
     },
-    sheets: {
-      serviceAccountEmail: googleServiceAccountEmail,
-      privateKey: googlePrivateKey,
-      sheetId: googleSheetId,
-      tabName: googleSheetTab,
-      enabled: Boolean(googleServiceAccountEmail && googlePrivateKey && googleSheetId),
+    whatsappCloud: {
+      accessToken: whatsappAccessToken,
+      phoneNumberId: whatsappPhoneNumberId,
+      recipientNumber: whatsappRecipientNumber.replace(/\D/g, ''),
+      templateName: whatsappTemplateName,
+      templateLang: whatsappTemplateLang,
+      apiVersion: whatsappApiVersion,
+      enabled: Boolean(
+        whatsappAccessToken &&
+          whatsappPhoneNumberId &&
+          whatsappRecipientNumber.replace(/\D/g, '').length >= 10
+      ),
     },
     upstash: {
       url: upstashRedisUrl,

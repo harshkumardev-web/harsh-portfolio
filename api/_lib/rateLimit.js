@@ -1,8 +1,8 @@
 import crypto from 'node:crypto';
 import { logEvent } from './logger.js';
 
-const WINDOW_SECONDS = 15 * 60; // 15 minutes
-const MAX_REQUESTS = 5;
+const WINDOW_SECONDS = 10 * 60; // 10 minutes
+const MAX_REQUESTS = 10;
 
 const memoryBuckets = new Map();
 
