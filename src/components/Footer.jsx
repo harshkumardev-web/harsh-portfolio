@@ -1,5 +1,6 @@
 import { ArrowRight, ArrowUp, Mail, Phone } from 'lucide-react';
 import { FaGithub, FaInstagram, FaLinkedinIn } from 'react-icons/fa6';
+import { useLocation, useNavigate } from 'react-router-dom';
 import BrandLogo from './BrandLogo';
 import Button from './Button';
 import { NAV_LINKS, PERSONAL_INFO } from '../data/personalData';
@@ -11,7 +12,16 @@ const SOCIAL_ICON_MAP = {
   instagram: FaInstagram,
 };
 
+const ROUTE_FOR_SECTION = {
+  projects: '/projects',
+  services: '/services',
+  contact: '/contact',
+};
+
 function Footer({ onNotify, onSelectService }) {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const isHome = location.pathname === '/';
   const year = new Date().getFullYear();
   const rawPhone = (PERSONAL_INFO.phone || '9410687559').replace(/\D/g, '');
   const formattedPhone = `+91 ${rawPhone}`;
@@ -32,15 +42,34 @@ function Footer({ onNotify, onSelectService }) {
 
   const handleServiceClick = (event, serviceId) => {
     event.preventDefault();
-    const target = document.getElementById('services');
-    if (target) target.scrollIntoView({ behavior: 'smooth' });
+    if (isHome || location.pathname === '/services') {
+      const target = document.getElementById('services');
+      if (target) target.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      navigate('/services');
+    }
     if (onSelectService) onSelectService(serviceId);
   };
 
   const handleNavClick = (event, id) => {
     event.preventDefault();
-    const target = document.getElementById(id);
-    if (target) target.scrollIntoView({ behavior: 'smooth' });
+    if (isHome) {
+      const target = document.getElementById(id);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
+    }
+    if (ROUTE_FOR_SECTION[id]) {
+      navigate(ROUTE_FOR_SECTION[id]);
+      return;
+    }
+    if (id === 'home') {
+      navigate('/');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    navigate(`/#${id}`);
   };
 
   return (

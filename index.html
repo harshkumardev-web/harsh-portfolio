@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -14,7 +14,7 @@
     />
     <meta name="author" content="Harsh Kumar" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
-    <meta name="theme-color" content="#05030d" />
+    <meta name="theme-color" content="#faf9fe" />
     <link rel="canonical" href="https://harsh-portfolio-rho.vercel.app/" />
     <link rel="icon" type="image/webp" href="/images/company/portfolio-logo.webp" />
     <link rel="apple-touch-icon" href="/images/company/portfolio-logo.webp" />
@@ -103,14 +103,18 @@
               "addressCountry": "IN"
             },
             "serviceType": [
+              "Website Development",
+              "Business Website Development",
               "Frontend Development",
               "React.js Development",
-              "Responsive Web Design",
-              "Website Development",
-              "Website Maintenance",
-              "ERP for Manufacturing",
-              "Sales CRM",
-              "ERP — FMS · IMS · PMS"
+              "Responsive Website Design",
+              "WordPress Website Development",
+              "E-commerce Website Development",
+              "Website Redesign",
+              "Landing Page Development",
+              "ERP / CRM / IMS Interface Development",
+              "Admin Dashboard Development",
+              "UI/UX Design"
             ]
           }
         ]
@@ -127,11 +131,11 @@
       (function () {
         try {
           var saved = localStorage.getItem('hk-portfolio-theme');
-          var theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
+          var theme = saved === 'light' || saved === 'dark' ? saved : 'light';
           document.documentElement.setAttribute('data-theme', theme);
           var meta = document.querySelector('meta[name="theme-color"]');
           if (meta) {
-            meta.setAttribute('content', theme === 'dark' ? '#05030d' : '#faf8ff');
+            meta.setAttribute('content', theme === 'dark' ? '#06040f' : '#faf9fe');
           }
         } catch (e) {}
       })();

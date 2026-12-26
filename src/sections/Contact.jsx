@@ -127,7 +127,7 @@ const INITIAL_FORM = {
 const EMAIL_PATTERN = /^[^\s@<>()[\]\\,;:"]{1,64}@[^\s@<>()[\]\\,;:"]{1,190}\.[A-Za-z]{2,24}$/;
 const PHONE_CHAR_PATTERN = /^[+\d\s().-]+$/;
 
-function Contact({ prefillSubject = '', onClearPrefill, onNotify }) {
+function Contact({ prefillSubject = '', prefillService = '', onClearPrefill, onNotify }) {
   const [form, setForm] = useState(INITIAL_FORM);
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState(null); // { type: 'success' | 'partial' | 'info' | 'error', message, leadId?, whatsappUrl? }
@@ -149,15 +149,15 @@ function Contact({ prefillSubject = '', onClearPrefill, onNotify }) {
   }, []);
 
   useEffect(() => {
-    if (!prefillSubject) return;
+    if (!prefillSubject && !prefillService) return;
     setForm((prev) => ({
       ...prev,
-      subject: prefillSubject,
-      service: prev.service || 'Website Development',
+      subject: prefillSubject || prev.subject,
+      service: prefillService || prev.service || 'Website Development',
     }));
     setErrors((prev) => ({ ...prev, subject: '', service: '' }));
     if (onClearPrefill) onClearPrefill();
-  }, [prefillSubject, onClearPrefill]);
+  }, [prefillSubject, prefillService, onClearPrefill]);
 
   const handleCopy = async (key, value, label) => {
     try {

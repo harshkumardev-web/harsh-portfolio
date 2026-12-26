@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import Button from '../components/Button';
 import ProjectCard from '../components/ProjectCard';
@@ -6,10 +6,13 @@ import ScrollReveal from '../components/ScrollReveal';
 import SectionHeading from '../components/SectionHeading';
 import { PROJECTS_DATA } from '../data/projectsData';
 
-const INITIAL_COUNT = 3;
+const ProjectDetailModal = lazy(() => import('../components/ProjectDetailModal'));
 
-function Projects({ onNotify }) {
-  const [showAll, setShowAll] = useState(false);
+const INITIAL_COUNT = 6;
+
+function Projects({ onNotify, defaultShowAll = false }) {
+  const [showAll, setShowAll] = useState(defaultShowAll);
+  const [activeProject, setActiveProject] = useState(null);
 
   const visibleProjects = showAll
     ? PROJECTS_DATA
@@ -22,9 +25,9 @@ function Projects({ onNotify }) {
       <div className="container">
         <ScrollReveal>
           <SectionHeading
-            eyebrow="Featured Work"
+            eyebrow="Project Showcase"
             title="My Projects"
-            subtitle="Editable project showcase ready for your real screenshots, live demos, and GitHub repositories."
+            subtitle="Live client websites and web applications crafted with clean frontend engineering, responsive layouts, and WordPress."
           />
         </ScrollReveal>
 
@@ -34,6 +37,7 @@ function Projects({ onNotify }) {
               <ProjectCard
                 project={project}
                 placeholderFolder="public/images/projects/"
+                onViewDetails={setActiveProject}
                 onNotify={onNotify}
               />
             </ScrollReveal>
@@ -44,8 +48,9 @@ function Projects({ onNotify }) {
           <div className="section-footer-cta">
             <Button
               variant="secondary"
+              size="sm"
               onClick={() => setShowAll((prev) => !prev)}
-              iconRight={showAll ? <ChevronUp size={17} /> : <ChevronDown size={17} />}
+              iconRight={showAll ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
             >
               {showAll
                 ? 'Show Featured Projects'
@@ -54,6 +59,15 @@ function Projects({ onNotify }) {
           </div>
         )}
       </div>
+
+      {activeProject && (
+        <Suspense fallback={null}>
+          <ProjectDetailModal
+            project={activeProject}
+            onClose={() => setActiveProject(null)}
+          />
+        </Suspense>
+      )}
     </section>
   );
 }

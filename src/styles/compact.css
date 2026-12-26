@@ -32,6 +32,9 @@
   #experience,
   #freelance,
   #services,
+  #why-me,
+  #process,
+  #collaboration,
   #contact {
     content-visibility: auto;
     contain-intrinsic-size: auto none auto 520px;
@@ -146,6 +149,13 @@
     background: transparent;
     border-color: transparent;
     box-shadow: none;
+  }
+
+  /* Compact Services Dropdown for 12 Services */
+  .nav-dropdown__panel {
+    width: min(560px, 92vw);
+    max-height: 72vh;
+    overflow-y: auto;
   }
 
   /* Compact Hero — authoritative above-the-fold without dead vertical space */

@@ -63,6 +63,18 @@ export const PROJECTS_DATA = [
     iconKey: 'globe',
     accent: '#38bdf8',
   },
+  {
+    id: 'personal-portfolio',
+    title: 'My Personal Portfolio Website',
+    description:
+      'Designed and developed my own responsive developer portfolio and freelance services website with Dark & Light themes, gliding scroll-spy navigation, interactive project showcase, uncropped certificate gallery, and serverless enquiry delivery.',
+    techStack: ['React.js', 'Tailwind CSS', 'React Router', 'Vite', 'Vercel'],
+    image: '',
+    liveUrl: 'https://harsh-portfolio-rho.vercel.app/',
+    githubUrl: '',
+    iconKey: 'sparkles',
+    accent: '#7c3aed',
+  },
 ];
 
 // Freelance client showcase using the 5 verified screenshots from "website demo image/"

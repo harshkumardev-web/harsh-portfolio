@@ -1,13 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   Atom,
+  Building2,
   ChevronDown,
   Factory,
   Globe,
+  Layers,
   Layout,
+  LayoutDashboard,
   LayoutGrid,
   Menu,
   MessageSquare,
+  Palette,
+  RefreshCw,
+  Rocket,
+  ShoppingBag,
   Smartphone,
   TrendingUp,
   Warehouse,
@@ -29,9 +37,25 @@ const SERVICE_ICON_MAP = {
   factory: Factory,
   trending: TrendingUp,
   warehouse: Warehouse,
+  building: Building2,
+  layers: Layers,
+  shoppingBag: ShoppingBag,
+  refresh: RefreshCw,
+  rocket: Rocket,
+  dashboard: LayoutDashboard,
+  palette: Palette,
+};
+
+const ROUTE_FOR_SECTION = {
+  projects: '/projects',
+  services: '/services',
+  contact: '/contact',
 };
 
 function Navbar({ theme, onToggleTheme, onSelectService }) {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const isHome = location.pathname === '/';
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeId, setActiveId] = useState('home');
@@ -54,8 +78,14 @@ function Navbar({ theme, onToggleTheme, onSelectService }) {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Deterministic scroll-spy for smooth gliding header pill across all sections
+  // Deterministic scroll-spy on "/" and route sync on dedicated pages (/projects, /services, /contact)
   useEffect(() => {
+    if (!isHome) {
+      const routeId = location.pathname.replace(/^\//, '');
+      setActiveId(routeId || 'home');
+      return undefined;
+    }
+
     const sectionIds = NAV_LINKS.map((link) => link.id);
     let rafId = null;
 
@@ -99,7 +129,7 @@ function Navbar({ theme, onToggleTheme, onSelectService }) {
       window.removeEventListener('resize', onScroll);
       if (rafId !== null) window.cancelAnimationFrame(rafId);
     };
-  }, []);
+  }, [isHome, location.pathname]);
 
   // Measure active desktop nav button/link for GPU-transformed gliding indicator pill
   useEffect(() => {
@@ -185,14 +215,34 @@ function Navbar({ theme, onToggleTheme, onSelectService }) {
   }, []);
 
   const handleNavClick = (event, id) => {
+    event.preventDefault();
     setMenuOpen(false);
     setServicesOpen(false);
-    const target = document.getElementById(id);
-    if (target) {
-      event.preventDefault();
-      target.scrollIntoView({ behavior: 'smooth' });
-      setActiveId(id);
+
+    if (isHome) {
+      const target = document.getElementById(id);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth' });
+        setActiveId(id);
+        return;
+      }
     }
+
+    if (ROUTE_FOR_SECTION[id]) {
+      navigate(ROUTE_FOR_SECTION[id]);
+      setActiveId(id);
+      return;
+    }
+
+    if (id === 'home') {
+      navigate('/');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setActiveId('home');
+      return;
+    }
+
+    navigate(`/#${id}`);
+    setActiveId(id);
   };
 
   const handleServiceSelect = (event, serviceId) => {
@@ -202,10 +252,15 @@ function Navbar({ theme, onToggleTheme, onSelectService }) {
     setMobileServicesOpen(false);
     setActiveId('services');
 
-    const section = document.getElementById('services');
-    if (section) {
-      section.scrollIntoView({ behavior: 'smooth' });
+    if (isHome || location.pathname === '/services') {
+      const section = document.getElementById('services');
+      if (section) {
+        section.scrollIntoView({ behavior: 'smooth' });
+      }
+    } else {
+      navigate('/services');
     }
+
     if (serviceId && onSelectService) {
       onSelectService(serviceId);
     }

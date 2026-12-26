@@ -1,19 +1,20 @@
 // Editable skills & categories data.
-// No invented skill percentages are included — keep descriptions accurate to your expertise.
+// Only verified skills confirmed by Harsh Kumar are listed — no invented percentages.
 
 export const SKILL_CATEGORIES = [
   'All',
-  'Frontend Development',
+  'Frontend',
   'Programming',
   'Development Tools',
-  'Other Technologies',
+  'Deployment',
+  'Other Skills',
 ];
 
 export const SKILLS_DATA = [
   {
     id: 'html5',
     name: 'HTML5',
-    category: 'Frontend Development',
+    category: 'Frontend',
     description: 'Semantic markup, accessible document structure, and SEO-friendly layouts.',
     iconKey: 'html5',
     accent: '#ff6b3d',
@@ -21,7 +22,7 @@ export const SKILLS_DATA = [
   {
     id: 'css3',
     name: 'CSS3',
-    category: 'Frontend Development',
+    category: 'Frontend',
     description: 'Modern Flexbox, Grid, custom properties, glassmorphism, and smooth animations.',
     iconKey: 'css3',
     accent: '#38bdf8',
@@ -29,18 +30,26 @@ export const SKILLS_DATA = [
   {
     id: 'reactjs',
     name: 'React.js',
-    category: 'Frontend Development',
+    category: 'Frontend',
     description: 'Reusable component architecture, hooks, state management, and fast SPA interfaces.',
     iconKey: 'react',
     accent: '#61dafb',
   },
   {
+    id: 'tailwind',
+    name: 'Tailwind CSS',
+    category: 'Frontend',
+    description: 'Utility-first styling, compact responsive grids, design tokens, and dark/light theming.',
+    iconKey: 'tailwind',
+    accent: '#06b6d4',
+  },
+  {
     id: 'responsive',
     name: 'Responsive Web Design',
-    category: 'Frontend Development',
+    category: 'Frontend',
     description: 'Fluid mobile-first layouts tested cleanly across desktop, tablet, and phone screens.',
     iconKey: 'responsive',
-    accent: '#c084fc',
+    accent: '#a855f7',
   },
   {
     id: 'javascript',
@@ -64,38 +73,46 @@ export const SKILLS_DATA = [
     category: 'Development Tools',
     description: 'Repository management, pull requests, issue tracking, and project deployment workflows.',
     iconKey: 'github',
-    accent: '#e2e8f0',
+    accent: '#64748b',
+  },
+  {
+    id: 'antigravity',
+    name: 'Antigravity',
+    category: 'Development Tools',
+    description: 'Agentic development workspace for planning, refactoring, testing, and shipping web apps.',
+    iconKey: 'antigravity',
+    accent: '#7c3aed',
   },
   {
     id: 'vercel',
     name: 'Vercel',
-    category: 'Development Tools',
-    description: 'Fast frontend deployments, Git-connected builds, preview URLs, and hosting.',
+    category: 'Deployment',
+    description: 'Fast frontend deployments, serverless APIs, Git-connected builds, and preview URLs.',
     iconKey: 'vercel',
-    accent: '#e2e8f0',
+    accent: '#64748b',
   },
   {
     id: 'netlify',
     name: 'Netlify',
-    category: 'Development Tools',
+    category: 'Deployment',
     description: 'Continuous deployment, static site hosting, custom domains, and build workflows.',
     iconKey: 'netlify',
-    accent: '#2dd4bf',
+    accent: '#0d9488',
   },
   {
     id: 'wordpress',
     name: 'WordPress',
-    category: 'Other Technologies',
+    category: 'Other Skills',
     description: 'Building customizable business websites, themes, plugins, and content-managed pages.',
     iconKey: 'wordpress',
-    accent: '#38bdf8',
+    accent: '#0284c7',
   },
   {
     id: 'ai-tools',
     name: 'AI Development Tools',
-    category: 'Other Technologies',
+    category: 'Other Skills',
     description: 'AI-assisted debugging, rapid prototyping, code refactoring, and workflow productivity.',
     iconKey: 'ai',
-    accent: '#d946ef',
+    accent: '#c026d3',
   },
 ];

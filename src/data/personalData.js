@@ -52,10 +52,17 @@ export const HERO_DATA = {
   greeting: "Hi, I'm",
   name: 'Harsh Kumar',
   role: 'Frontend / React Developer',
+  roleTags: [
+    'Frontend Developer',
+    'React.js Developer',
+    'Website Developer',
+    'ERP / CRM / IMS UI',
+  ],
   description:
-    'I build modern, responsive and scalable web experiences using cutting-edge technologies.',
-  primaryCta: 'Explore My Work',
+    'I build modern, responsive and scalable web experiences, business websites, and operational ERP/CRM/IMS interfaces using clean frontend architecture.',
+  primaryCta: 'View My Work',
   secondaryCta: 'Download CV',
+  tertiaryCta: "Let's Talk",
   placeholderTitle: 'Profile Photo',
   placeholderHint: 'public/images/profile/',
   floatingTech: [
@@ -111,8 +118,8 @@ export const ABOUT_DATA = {
   heading: 'About Me',
   paragraphs: [
     "I'm Harsh Kumar, a passionate Frontend / React Developer who loves building modern, responsive and user-friendly websites.",
-    'I enjoy transforming creative ideas into functional digital experiences.',
-    'I also work independently as a freelance website developer, helping businesses build their online presence.',
+    'I enjoy transforming creative ideas into functional digital experiences with clean, readable interfaces focused on real users and business workflows.',
+    'I also work independently as a freelance website developer, helping businesses establish their online presence — with a long-term goal of delivering dependable, scalable web products and ERP/CRM/IMS user interfaces.',
   ],
   highlights: [
     'Clean, modular React component architecture',

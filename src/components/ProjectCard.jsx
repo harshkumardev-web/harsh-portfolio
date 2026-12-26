@@ -3,6 +3,7 @@ import {
   Boxes,
   Calculator,
   ExternalLink,
+  Eye,
   Globe,
   Layers,
   LayoutDashboard,
@@ -26,7 +27,7 @@ const PROJECT_ICON_MAP = {
 function ProjectCard({
   project,
   placeholderFolder = 'public/images/projects/',
-  onPreviewImage,
+  onViewDetails,
   onNotify,
 }) {
   const [imgError, setImgError] = useState(false);
@@ -36,18 +37,18 @@ function ProjectCard({
   const handleLinkClick = (event, url, label) => {
     if (!url) {
       event.preventDefault();
-      if (hasImage && onPreviewImage) {
-        onPreviewImage(project);
+      if (onViewDetails) {
+        onViewDetails(project);
         return;
       }
-      onNotify(`${label} link for "${project.title}" is not added yet — update src/data/projectsData.js.`);
+      onNotify?.(`${label} link for "${project.title}" is not added yet.`);
     }
   };
 
   return (
     <article
       className="project-card glass-card glass-card--interactive"
-      style={{ '--proj-accent': project.accent || '#a855f7' }}
+      style={{ '--proj-accent': project.accent || '#7c3aed' }}
     >
       <div className="project-card__media">
         {hasImage ? (
@@ -67,12 +68,9 @@ function ProjectCard({
               <Icon size={24} />
             </div>
             <span className="project-card__ph-label">
-              Screenshot: {placeholderFolder}
+              {project.liveUrl ? 'Live Portfolio Showcase' : `Screenshot: ${placeholderFolder}`}
             </span>
           </div>
-        )}
-        {project.category && !hasImage && (
-          <span className="project-card__badge">{project.category}</span>
         )}
       </div>
 
@@ -88,18 +86,28 @@ function ProjectCard({
           ))}
         </div>
 
-        <div className="project-card__actions">
+        <div className="project-card__actions flex flex-wrap items-center gap-2">
           <Button
             variant="primary"
             size="xs"
             href={project.liveUrl || '#projects'}
             target={project.liveUrl ? '_blank' : undefined}
             rel={project.liveUrl ? 'noopener noreferrer' : undefined}
-            iconLeft={<ExternalLink size={14} />}
-            onClick={(event) => handleLinkClick(event, project.liveUrl, 'Live Demo')}
+            iconLeft={<ExternalLink size={13} />}
+            onClick={(event) => handleLinkClick(event, project.liveUrl, 'View Live Website')}
           >
-            Live Demo
+            View Live Website
           </Button>
+          {onViewDetails && (
+            <Button
+              variant="secondary"
+              size="xs"
+              iconLeft={<Eye size={13} />}
+              onClick={() => onViewDetails(project)}
+            >
+              View Details
+            </Button>
+          )}
         </div>
       </div>
     </article>

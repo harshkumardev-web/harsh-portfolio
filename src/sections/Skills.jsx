@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { MonitorSmartphone, Sparkles } from 'lucide-react';
+import { Cpu, MonitorSmartphone, Sparkles } from 'lucide-react';
 import {
   FaCss3Alt,
   FaGitAlt,
@@ -9,7 +9,7 @@ import {
   FaReact,
   FaWordpress,
 } from 'react-icons/fa6';
-import { SiNetlify, SiVercel } from 'react-icons/si';
+import { SiNetlify, SiTailwindcss, SiVercel } from 'react-icons/si';
 import ScrollReveal from '../components/ScrollReveal';
 import SectionHeading from '../components/SectionHeading';
 import { SKILL_CATEGORIES, SKILLS_DATA } from '../data/skillsData';
@@ -19,8 +19,10 @@ const SKILL_ICON_MAP = {
   css3: FaCss3Alt,
   javascript: FaJs,
   react: FaReact,
+  tailwind: SiTailwindcss,
   git: FaGitAlt,
   github: FaGithub,
+  antigravity: Cpu,
   vercel: SiVercel,
   netlify: SiNetlify,
   wordpress: FaWordpress,
@@ -43,7 +45,7 @@ function Skills() {
           <SectionHeading
             eyebrow="Technical Stack"
             title="Skills & Technologies"
-            subtitle="Core frontend technologies, programming fundamentals, development tools, and AI-assisted workflows."
+            subtitle="Verified technologies, tools, and deployment platforms I work with — no fabricated proficiency percentages."
           />
         </ScrollReveal>
 
@@ -78,7 +80,7 @@ function Skills() {
                       className={`skill-card__icon skill-card__icon--${skill.id}`}
                       aria-hidden="true"
                     >
-                      <Icon size={24} />
+                      <Icon size={20} />
                     </div>
                     <span className="skill-card__category">{skill.category}</span>
                   </div>
