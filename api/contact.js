@@ -272,11 +272,7 @@ export function createContactHandler(deps = {}) {
     const waFailed = integrations.ownerWhatsApp === 'failed';
     const clientAckFailed = integrations.clientEmail === 'failed';
 
-    const whatsappUrl = buildWhatsAppUrl(config.whatsappNumber, {
-      fullName: lead.fullName,
-      leadId,
-      service: lead.service,
-    });
+    const whatsappUrl = buildWhatsAppUrl(config.whatsappNumber, lead);
 
     if (!emailOk && !waOk) {
       return res.status(502).json({

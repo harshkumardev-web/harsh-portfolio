@@ -66,6 +66,45 @@ function createSubmissionId() {
   return `sub-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
+function buildClientWhatsAppUrl(rawPhoneDigits, formValues, leadId = '') {
+  if (!rawPhoneDigits) return '';
+  const digits =
+    rawPhoneDigits.startsWith('91') && rawPhoneDigits.length === 12
+      ? rawPhoneDigits
+      : `91${rawPhoneDigits}`;
+
+  const fields = [
+    formValues.fullName?.trim() ? `Name: ${formValues.fullName.trim()}` : '',
+    formValues.phone?.trim() ? `Phone: ${formValues.phone.trim()}` : '',
+    formValues.email?.trim() ? `Email: ${formValues.email.trim()}` : '',
+    formValues.company?.trim() ? `Company: ${formValues.company.trim()}` : '',
+    formValues.service?.trim() ? `Service: ${formValues.service.trim()}` : '',
+    formValues.budget?.trim() ? `Budget: ${formValues.budget.trim()}` : '',
+    formValues.timeline?.trim() ? `Timeline: ${formValues.timeline.trim()}` : '',
+    formValues.subject?.trim() ? `Subject: ${formValues.subject.trim()}` : '',
+    formValues.message?.trim() ? `Message: ${formValues.message.trim().slice(0, 700)}` : '',
+  ].filter(Boolean);
+
+  if (fields.length === 0) {
+    return `https://wa.me/${digits}?text=${encodeURIComponent(
+      "Hi Harsh, I'd like to discuss a project."
+    )}`;
+  }
+
+  const lines = [
+    'Hi Harsh,',
+    leadId
+      ? `I just submitted an enquiry on your portfolio (Ref: ${leadId}).`
+      : 'I would like to discuss a project with you.',
+    '',
+    ...fields,
+    '',
+    'Looking forward to discussing this with you.',
+  ];
+
+  return `https://wa.me/${digits}?text=${encodeURIComponent(lines.join('\n'))}`;
+}
+
 const SOCIAL_ICON_MAP = {
   github: FaGithub,
   linkedin: FaLinkedinIn,
@@ -218,14 +257,11 @@ function Contact({ prefillSubject = '', onClearPrefill, onNotify }) {
           !health.integrations.resendEmail &&
           !health.integrations.whatsappCloud
         ) {
-          const directMessage = encodeURIComponent(
-            `Hi Harsh, I'm ${form.fullName.trim()}.\nService: ${form.service}\nPhone: ${form.phone.trim()}\nEmail: ${form.email.trim()}\n\n${form.message.trim()}`
-          );
           setStatus({
             type: 'info',
             message:
               'Automated email & WhatsApp notifications are not configured on the server yet. Please reach out directly using WhatsApp or Email below.',
-            whatsappUrl: rawPhone ? `https://wa.me/91${rawPhone}?text=${directMessage}` : '',
+            whatsappUrl: buildClientWhatsAppUrl(rawPhone, form),
           });
           return;
         }
@@ -288,7 +324,7 @@ function Contact({ prefillSubject = '', onClearPrefill, onNotify }) {
         type: result.partial ? 'partial' : 'success',
         message: result.message || 'Your enquiry has been accepted.',
         leadId: result.leadId || '',
-        whatsappUrl: result.whatsappUrl || '',
+        whatsappUrl: result.whatsappUrl || buildClientWhatsAppUrl(rawPhone, payload, result.leadId || ''),
       });
     } catch {
       setStatus({
@@ -418,7 +454,7 @@ function Contact({ prefillSubject = '', onClearPrefill, onNotify }) {
                       <span>Call</span>
                     </a>
                     <a
-                      href={`https://wa.me/91${rawPhone}`}
+                      href={buildClientWhatsAppUrl(rawPhone, form)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="contact-action-chip contact-action-chip--whatsapp"

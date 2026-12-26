@@ -123,15 +123,28 @@ test('email HTML templates safely escape user XSS payloads', () => {
   assert.equal(buildClientAckHtml(lead).includes('<img src=x'), false);
 });
 
-test('WhatsApp Click-to-Chat URL builder uses env number only', () => {
+test('WhatsApp Click-to-Chat URL builder uses env number only and includes filled fields', () => {
   assert.equal(buildWhatsAppUrl('', { fullName: 'Riya', leadId: 'HK-1', service: 'Website Development' }), null);
-  const url = buildWhatsAppUrl('919876543210', {
-    fullName: 'Riya Sharma',
-    leadId: 'HK-20261226-ABCDEF',
-    service: 'Business Website',
-  });
+  const url = buildWhatsAppUrl('919876543210', VALID_PAYLOAD);
+  const decoded = decodeURIComponent(url.split('?text=')[1]);
   assert.ok(url.startsWith('https://wa.me/919876543210?text='));
-  assert.ok(url.includes('HK-20261226-ABCDEF'));
+  assert.ok(decoded.includes('Name: Riya Sharma'));
+  assert.ok(decoded.includes('Phone: +91 98765 43210'));
+  assert.ok(decoded.includes('Email: riya@example.com'));
+  assert.ok(decoded.includes('Company: Studio Glow'));
+  assert.ok(decoded.includes('Service: E-commerce Website'));
+  assert.ok(decoded.includes('Budget: ₹25,000 – ₹50,000'));
+  assert.ok(decoded.includes('Timeline: 2–4 weeks'));
+  assert.ok(decoded.includes('Subject: Candle Store Redesign'));
+  assert.ok(decoded.includes('Message: Looking to build a fast responsive React e-commerce storefront'));
+
+  const partialUrl = buildWhatsAppUrl('919876543210', {
+    fullName: 'Riya Sharma',
+    service: 'Business Website',
+    leadId: 'HK-123',
+  });
+  const partialDecoded = decodeURIComponent(partialUrl.split('?text=')[1]);
+  assert.ok(partialDecoded.includes('Name: Riya Sharma\nService: Business Website'));
 });
 
 test('Meta WhatsApp Cloud API sends approved template and handles API errors', async () => {

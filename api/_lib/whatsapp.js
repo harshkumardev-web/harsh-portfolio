@@ -1,22 +1,50 @@
 import { stripHeaderNewlines } from './validation.js';
 
-export function buildWhatsAppUrl(whatsappNumber, { fullName, leadId, service }) {
+export function buildWhatsAppUrl(
+  whatsappNumber,
+  {
+    fullName = '',
+    leadId = '',
+    service = '',
+    phone = '',
+    email = '',
+    company = '',
+    budget = '',
+    timeline = '',
+    subject = '',
+    message = '',
+  } = {}
+) {
   const digits = String(whatsappNumber || '').replace(/\D/g, '');
   if (digits.length < 10 || digits.length > 15) {
     return null;
   }
 
-  const message = [
-    'Hi Harsh,',
-    `I just submitted an enquiry on your portfolio (Ref: ${leadId}).`,
-    `Name: ${fullName}`,
-    service ? `Service: ${service}` : '',
-    'Looking forward to discussing this with you.',
-  ]
-    .filter(Boolean)
-    .join('\n');
+  const clean = (val, maxLen = 140) => String(val ?? '').trim().slice(0, maxLen);
 
-  return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
+  const fields = [
+    clean(fullName, 100) ? `Name: ${clean(fullName, 100)}` : '',
+    clean(phone, 30) ? `Phone: ${clean(phone, 30)}` : '',
+    clean(email, 120) ? `Email: ${clean(email, 120)}` : '',
+    clean(company, 100) ? `Company: ${clean(company, 100)}` : '',
+    clean(service, 80) ? `Service: ${clean(service, 80)}` : '',
+    clean(budget, 80) ? `Budget: ${clean(budget, 80)}` : '',
+    clean(timeline, 80) ? `Timeline: ${clean(timeline, 80)}` : '',
+    clean(subject, 120) ? `Subject: ${clean(subject, 120)}` : '',
+    clean(message, 700) ? `Message: ${clean(message, 700)}` : '',
+  ].filter(Boolean);
+
+  const lines = [
+    'Hi Harsh,',
+    leadId
+      ? `I just submitted an enquiry on your portfolio (Ref: ${clean(leadId, 40)}).`
+      : 'I would like to discuss a project with you.',
+    ...(fields.length > 0 ? ['', ...fields] : []),
+    '',
+    'Looking forward to discussing this with you.',
+  ];
+
+  return `https://wa.me/${digits}?text=${encodeURIComponent(lines.join('\n'))}`;
 }
 
 function buildOwnerWhatsAppText(lead) {
