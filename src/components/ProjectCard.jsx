@@ -54,7 +54,10 @@ function ProjectCard({
           <img
             src={project.image}
             alt={`${project.title} screenshot`}
+            width="960"
+            height="440"
             loading="lazy"
+            decoding="async"
             className="project-card__img"
             onError={() => setImgError(true)}
           />

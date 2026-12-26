@@ -141,7 +141,10 @@ function About({ onNotify }) {
                     <img
                       src={PERSONAL_INFO.profileImage}
                       alt={PERSONAL_INFO.profileImageAlt}
+                      width="72"
+                      height="72"
                       loading="lazy"
+                      decoding="async"
                       onError={() => setImgError(true)}
                     />
                   ) : (

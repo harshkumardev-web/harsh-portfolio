@@ -86,6 +86,18 @@ function localApiDevPlugin() {
 
 export default defineConfig({
   plugins: [react(), localApiDevPlugin()],
+  build: {
+    cssCodeSplit: true,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'react-vendor': ['react', 'react-dom'],
+          'motion-vendor': ['framer-motion'],
+          'icons-vendor': ['lucide-react', 'react-icons'],
+        },
+      },
+    },
+  },
   server: {
     host: true,
     port: 5173,

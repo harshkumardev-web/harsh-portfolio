@@ -369,6 +369,8 @@ function InteractiveShowcase({ projects, onNotify }) {
                         <img
                           src={current.image}
                           alt={`${current.title} preview`}
+                          loading="lazy"
+                          decoding="async"
                           className="showcase-media__img"
                           onError={() =>
                             setImgErrors((prev) => ({ ...prev, [current.id]: true }))
@@ -508,6 +510,7 @@ function InteractiveShowcase({ projects, onNotify }) {
                       src={project.image}
                       alt={project.shortTitle || project.title}
                       loading="lazy"
+                      decoding="async"
                       className="showcase-thumb__img"
                     />
                   ) : (
@@ -598,6 +601,7 @@ function InteractiveShowcase({ projects, onNotify }) {
                   <img
                     src={current.image}
                     alt={`${current.title} full screen screenshot`}
+                    decoding="async"
                     className="modal-stage__img"
                   />
 

@@ -77,11 +77,13 @@ button {
   background: none;
   border: none;
   cursor: pointer;
+  touch-action: manipulation;
 }
 
 a {
   color: inherit;
   text-decoration: none;
+  touch-action: manipulation;
 }
 
 ul,
@@ -99,6 +101,7 @@ ol {
 .app-shell {
   position: relative;
   min-height: 100vh;
+  min-height: 100svh;
   isolation: isolate;
 }
 
@@ -118,6 +121,31 @@ ol {
   position: relative;
   padding-block: var(--section-pad-y);
   scroll-margin-top: 68px;
+}
+
+/* Defer off-screen rendering cost for strictly below-the-fold sections */
+#skills,
+#projects,
+#certificates,
+#experience,
+#freelance,
+#services,
+#contact {
+  content-visibility: auto;
+  contain-intrinsic-size: auto none auto 720px;
+}
+
+.footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto none auto 420px;
+}
+
+/* Prevent long emails/addresses/URLs from forcing horizontal overflow */
+.profile-info-card__val,
+.contact-item__value,
+.timeline-card__address,
+.footer__cta-contact span {
+  overflow-wrap: anywhere;
 }
 
 .section--alt {

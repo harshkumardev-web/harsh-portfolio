@@ -7,6 +7,16 @@
   margin-top: 2.2rem;
   padding-top: 1.9rem;
   border-top: 1px solid var(--border-subtle);
+  overflow-x: clip;
+}
+
+.showcase-loading {
+  min-height: 520px;
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
 }
 
 /* Header */
@@ -109,6 +119,7 @@
   width: 100%;
   border-radius: var(--radius-xl);
   overflow: hidden;
+  contain: layout style;
   border: 1px solid var(--border-bright);
   box-shadow:
     0 28px 72px rgba(3, 1, 18, 0.62),
@@ -331,11 +342,10 @@
   height: 100%;
   object-fit: cover;
   object-position: top;
-  transition: object-position 2.2s ease-in-out, transform 600ms var(--ease-out-expo);
+  transition: transform 520ms var(--ease-out-expo);
 }
 
 .showcase-media:hover .showcase-media__img {
-  object-position: center;
   transform: scale(1.03);
 }
 
@@ -353,7 +363,7 @@
   border: 1px solid rgba(216, 180, 254, 0.42);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  transition: all var(--transition-fast);
+  transition: transform var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast);
 }
 
 .showcase-expand-btn:hover {
@@ -390,7 +400,12 @@
   box-shadow: var(--shadow-card);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  transition: all var(--transition-base);
+  transition:
+    transform var(--transition-base),
+    color var(--transition-fast),
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    box-shadow var(--transition-base);
 }
 
 .showcase-arrow:hover {
@@ -491,7 +506,12 @@
   background: var(--bg-pill);
   border: 1px dashed var(--border-bright);
   margin-left: auto;
-  transition: all var(--transition-base);
+  transition:
+    transform var(--transition-base),
+    color var(--transition-fast),
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    box-shadow var(--transition-base);
 }
 
 .showcase-3d-btn:hover,
@@ -532,7 +552,10 @@
   color: var(--text-secondary);
   background: var(--bg-glass);
   border: 1px solid var(--border-subtle);
-  transition: all var(--transition-fast);
+  transition:
+    color var(--transition-fast),
+    border-color var(--transition-fast),
+    background-color var(--transition-fast);
 }
 
 .showcase-autoplay-btn:hover {
@@ -547,6 +570,8 @@
   overflow-x: auto;
   padding: 0.35rem 0.15rem 0.65rem;
   scroll-snap-type: x mandatory;
+  touch-action: pan-x;
+  -webkit-overflow-scrolling: touch;
 }
 
 .showcase-thumbs::-webkit-scrollbar {

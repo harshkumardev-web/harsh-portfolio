@@ -26,6 +26,7 @@ function ExperienceCard({ item }) {
                 src={item.logo}
                 alt={`${item.company} logo`}
                 loading="lazy"
+                decoding="async"
                 className={`timeline-card__logo ${item.logoSquare ? 'timeline-card__logo--square' : ''}`.trim()}
                 onError={() => setLogoError(true)}
               />

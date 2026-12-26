@@ -26,6 +26,7 @@ function CertificateCard({ certificate, onView }) {
               src={certificate.image}
               alt={`${certificate.title} certificate issued by ${certificate.organization}`}
               loading="lazy"
+              decoding="async"
               className="cert-card__img"
               onError={() => setImgError(true)}
             />

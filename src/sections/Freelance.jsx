@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import {
   ArrowRight,
   Building2,
@@ -8,11 +9,12 @@ import {
   UserSquare2,
 } from 'lucide-react';
 import Button from '../components/Button';
-import InteractiveShowcase from '../components/InteractiveShowcase';
 import ScrollReveal from '../components/ScrollReveal';
 import SectionHeading from '../components/SectionHeading';
 import { FREELANCE_PROJECTS } from '../data/projectsData';
 import { FREELANCE_SERVICES } from '../data/servicesData';
+
+const InteractiveShowcase = lazy(() => import('../components/InteractiveShowcase'));
 
 const FREELANCE_ICON_MAP = {
   building: Building2,
@@ -80,7 +82,19 @@ function Freelance({ onHireClick, onNotify }) {
               </Button>
             </div>
 
-            <InteractiveShowcase projects={FREELANCE_PROJECTS} onNotify={onNotify} />
+            <Suspense
+              fallback={
+                <div
+                  className="showcase-wrapper showcase-loading"
+                  aria-live="polite"
+                  aria-busy="true"
+                >
+                  Loading interactive showcase…
+                </div>
+              }
+            >
+              <InteractiveShowcase projects={FREELANCE_PROJECTS} onNotify={onNotify} />
+            </Suspense>
           </div>
         </ScrollReveal>
       </div>

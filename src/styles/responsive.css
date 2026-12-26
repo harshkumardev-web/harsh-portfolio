@@ -131,6 +131,20 @@
 
 /* Small Tablet / Large Phone */
 @media (max-width: 720px) {
+  /* Lighten heavy continuous blur layers on mobile GPUs for buttery 60fps scrolling */
+  .galaxy-nebula {
+    filter: blur(56px);
+  }
+
+  .galaxy-streak {
+    display: none;
+  }
+
+  .glass-card {
+    backdrop-filter: blur(10px) saturate(125%);
+    -webkit-backdrop-filter: blur(10px) saturate(125%);
+  }
+
   .skills-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -304,6 +318,16 @@
 
   .modal-stage {
     padding: 0.75rem;
+  }
+
+  .contact-action-chip,
+  .social-link,
+  .mobile-drawer__link {
+    min-height: 44px;
+  }
+
+  .showcase-thumbs {
+    grid-template-columns: repeat(5, min(78vw, 220px));
   }
 
   .modal-nav-btn {

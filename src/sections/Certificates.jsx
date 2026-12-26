@@ -1,9 +1,10 @@
-import { useCallback, useState } from 'react';
+import { lazy, Suspense, useCallback, useState } from 'react';
 import CertificateCard from '../components/CertificateCard';
-import CertificateModal from '../components/CertificateModal';
 import ScrollReveal from '../components/ScrollReveal';
 import SectionHeading from '../components/SectionHeading';
 import { CERTIFICATES_DATA } from '../data/certificatesData';
+
+const CertificateModal = lazy(() => import('../components/CertificateModal'));
 
 function Certificates() {
   const [activeIndex, setActiveIndex] = useState(null);
@@ -37,12 +38,16 @@ function Certificates() {
         </div>
       </div>
 
-      <CertificateModal
-        certificates={CERTIFICATES_DATA}
-        activeIndex={activeIndex}
-        onClose={handleClose}
-        onNavigate={setActiveIndex}
-      />
+      {activeIndex !== null && (
+        <Suspense fallback={null}>
+          <CertificateModal
+            certificates={CERTIFICATES_DATA}
+            activeIndex={activeIndex}
+            onClose={handleClose}
+            onNavigate={setActiveIndex}
+          />
+        </Suspense>
+      )}
     </section>
   );
 }

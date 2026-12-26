@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Code2 } from 'lucide-react';
 import FloatingTechCard from './FloatingTechCard';
 import { HERO_DATA, PERSONAL_INFO } from '../data/personalData';
@@ -9,6 +9,12 @@ function DeveloperVisual() {
   const [imgError, setImgError] = useState(false);
 
   const showImage = Boolean(PERSONAL_INFO.profileImage) && !imgError;
+
+  useEffect(() => {
+    return () => {
+      if (frameRef.current) cancelAnimationFrame(frameRef.current);
+    };
+  }, []);
 
   const handlePointerMove = (event) => {
     if (event.pointerType !== 'mouse') return;
@@ -64,6 +70,10 @@ function DeveloperVisual() {
               <img
                 src={PERSONAL_INFO.profileImage}
                 alt={PERSONAL_INFO.profileImageAlt}
+                width="720"
+                height="720"
+                fetchPriority="high"
+                decoding="async"
                 className="dev-visual__photo"
                 onError={() => setImgError(true)}
               />
