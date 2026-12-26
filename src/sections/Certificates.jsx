@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useState } from 'react';
 import CertificateCard from '../components/CertificateCard';
+import Gallery3DCarousel from '../components/Gallery3DCarousel';
 import ScrollReveal from '../components/ScrollReveal';
 import SectionHeading from '../components/SectionHeading';
 import { CERTIFICATES_DATA } from '../data/certificatesData';
@@ -19,7 +20,7 @@ function Certificates() {
   }, []);
 
   return (
-    <section id="certificates" className="section py-10 md:py-14" aria-label="Certificates and achievements">
+    <section id="certificates" className="section py-8 md:py-12" aria-label="Certificates and achievements">
       <div className="container">
         <ScrollReveal>
           <SectionHeading
@@ -29,13 +30,18 @@ function Certificates() {
           />
         </ScrollReveal>
 
-        <div className="certs-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {CERTIFICATES_DATA.map((certificate, index) => (
-            <ScrollReveal key={certificate.id} delay={(index % 3) * 25}>
+        <ScrollReveal delay={20}>
+          <Gallery3DCarousel
+            items={CERTIFICATES_DATA}
+            variant="certificates"
+            ariaLabel="Certificates 3D gallery carousel"
+            autoIntervalMs={4800}
+            reverse
+            renderItem={(certificate) => (
               <CertificateCard certificate={certificate} onView={handleOpen} />
-            </ScrollReveal>
-          ))}
-        </div>
+            )}
+          />
+        </ScrollReveal>
       </div>
 
       {activeIndex !== null && (
