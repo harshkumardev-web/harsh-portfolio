@@ -113,42 +113,43 @@ function Footer({ onNotify, onSelectService }) {
             </div>
           </div>
 
-          {/* Column 2: Services List */}
-          <div>
-            <h3 className="footer__heading">Services</h3>
-            <ul className="footer__bullet-list">
-              {CORE_SERVICES.map((service) => (
-                <li key={service.id}>
-                  <a
-                    href="#services"
-                    className="footer__bullet-link"
-                    onClick={(event) => handleServiceClick(event, service.id)}
-                  >
-                    <span className="footer__bullet-dot" aria-hidden="true" />
-                    <span>{service.title}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {/* Columns 2 & 3: Services + Navigation always kept side by side */}
+          <div className="footer__links-pair">
+            <div className="footer__services-col">
+              <h3 className="footer__heading">Services</h3>
+              <ul className="footer__bullet-list">
+                {CORE_SERVICES.map((service) => (
+                  <li key={service.id}>
+                    <a
+                      href="#services"
+                      className="footer__bullet-link"
+                      onClick={(event) => handleServiceClick(event, service.id)}
+                    >
+                      <span className="footer__bullet-dot" aria-hidden="true" />
+                      <span>{service.title}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
 
-          {/* Column 3: Navigation Links */}
-          <div>
-            <h3 className="footer__heading">Navigation</h3>
-            <ul className="footer__bullet-list">
-              {footerNavLinks.map((link) => (
-                <li key={link.id}>
-                  <a
-                    href={link.href}
-                    className="footer__bullet-link"
-                    onClick={(event) => handleNavClick(event, link.id)}
-                  >
-                    <span className="footer__bullet-dot" aria-hidden="true" />
-                    <span>{link.label}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
+            <div className="footer__nav-col">
+              <h3 className="footer__heading">Navigation</h3>
+              <ul className="footer__bullet-list">
+                {footerNavLinks.map((link) => (
+                  <li key={link.id}>
+                    <a
+                      href={link.href}
+                      className="footer__bullet-link"
+                      onClick={(event) => handleNavClick(event, link.id)}
+                    >
+                      <span className="footer__bullet-dot" aria-hidden="true" />
+                      <span>{link.label}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
 
           {/* Column 4: Glassmorphic Quick Contact Card */}
