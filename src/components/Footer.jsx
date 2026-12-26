@@ -1,5 +1,6 @@
 import { ArrowRight, ArrowUp, Mail, Phone } from 'lucide-react';
 import { FaGithub, FaInstagram, FaLinkedinIn } from 'react-icons/fa6';
+import BrandLogo from './BrandLogo';
 import Button from './Button';
 import { NAV_LINKS, PERSONAL_INFO } from '../data/personalData';
 import { CORE_SERVICES } from '../data/servicesData';
@@ -53,9 +54,7 @@ function Footer({ onNotify, onSelectService }) {
               className="navbar__brand"
               onClick={(event) => handleNavClick(event, 'home')}
             >
-              <span className="navbar__logo-mark" aria-hidden="true">
-                {PERSONAL_INFO.brandInitials}
-              </span>
+              <BrandLogo />
               <span className="navbar__brand-text">
                 {PERSONAL_INFO.name}
                 <span className="navbar__brand-dot">.</span>

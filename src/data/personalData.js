@@ -3,6 +3,7 @@
 
 export const PERSONAL_INFO = {
   brandInitials: 'HK',
+  logoImage: '/images/company/portfolio-logo.webp',
   name: 'Harsh Kumar',
   role: 'Frontend / React Developer',
   location: 'Ghaziabad, India',

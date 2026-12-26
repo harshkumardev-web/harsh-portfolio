@@ -604,6 +604,20 @@ ol {
   transition: transform var(--transition-base), box-shadow var(--transition-base);
 }
 
+.navbar__logo-mark--img {
+  padding: 2px;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid var(--border-bright);
+}
+
+.navbar__logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
 .navbar__brand:hover .navbar__logo-mark {
   transform: rotate(-4deg) scale(1.05);
   box-shadow: var(--glow-btn-hover);
