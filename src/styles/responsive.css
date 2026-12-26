@@ -11,10 +11,24 @@
 }
 
 /* Compact Laptop */
-@media (max-width: 1200px) {
+@media (max-width: 1260px) {
   .navbar__link {
-    padding: 0.34rem 0.52rem;
-    font-size: 0.78rem;
+    padding: 0.34rem 0.5rem;
+    font-size: 0.77rem;
+  }
+
+  .brand-lockup--header .brand-lockup__emblem {
+    width: 38px;
+    height: 38px;
+  }
+
+  .brand-lockup--header .brand-lockup__name {
+    font-size: 0.96rem;
+  }
+
+  .brand-lockup--header .brand-lockup__tagline {
+    font-size: 0.46rem;
+    letter-spacing: 0.045em;
   }
 
   .dev-visual {
@@ -55,7 +69,7 @@
 }
 
 /* Switch Navbar to Drawer Before Links Crowd */
-@media (max-width: 1120px) {
+@media (max-width: 1180px) {
   .navbar__links,
   .navbar__cta {
     display: none;
@@ -344,15 +358,29 @@
     gap: 0.5rem;
   }
 
+  .brand-lockup--header {
+    gap: 0.48rem;
+  }
+
+  .brand-lockup--header .brand-lockup__emblem {
+    width: 34px;
+    height: 34px;
+  }
+
+  .brand-lockup--header .brand-lockup__name {
+    font-size: 0.88rem;
+  }
+
+  .brand-lockup--header .brand-lockup__tagline {
+    font-size: 0.42rem;
+    letter-spacing: 0.025em;
+  }
+
   .navbar__logo-mark {
     width: 34px;
     height: 34px;
     font-size: 0.86rem;
     border-radius: 10px;
-  }
-
-  .navbar__brand-text {
-    font-size: 0.96rem;
   }
 
   .navbar__actions {

@@ -604,35 +604,74 @@ ol {
   transition: transform var(--transition-base), box-shadow var(--transition-base);
 }
 
-.navbar__logo-mark--img {
-  padding: 2px;
-  overflow: hidden;
-  background: #ffffff;
-  border: 1px solid var(--border-bright);
+.brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.62rem;
+  min-width: 0;
 }
 
-.navbar__logo-img {
-  width: 100%;
-  height: 100%;
+.brand-lockup__emblem {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
   object-fit: contain;
   display: block;
+  transition: transform var(--transition-base), filter var(--transition-base);
+}
+
+.brand-lockup--footer .brand-lockup__emblem {
+  width: 48px;
+  height: 48px;
+}
+
+.navbar__brand:hover .brand-lockup__emblem {
+  transform: scale(1.06);
+  filter: drop-shadow(0 0 10px rgba(139, 92, 246, 0.45));
+}
+
+.brand-lockup__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.1;
+  min-width: 0;
+}
+
+.brand-lockup__name {
+  font-family: var(--font-display);
+  font-size: 1.04rem;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.brand-lockup__tagline {
+  margin-top: 0.16rem;
+  font-family: var(--font-body);
+  font-size: 0.5rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.brand-lockup--footer .brand-lockup__name {
+  font-size: 1.24rem;
+  letter-spacing: 0.02em;
+}
+
+.brand-lockup--footer .brand-lockup__tagline {
+  font-size: 0.58rem;
+  letter-spacing: 0.055em;
 }
 
 .navbar__brand:hover .navbar__logo-mark {
   transform: rotate(-4deg) scale(1.05);
   box-shadow: var(--glow-btn-hover);
-}
-
-.navbar__brand-text {
-  font-family: var(--font-display);
-  font-size: 1.06rem;
-  font-weight: 700;
-  letter-spacing: -0.015em;
-  color: var(--text-primary);
-}
-
-.navbar__brand-dot {
-  color: var(--accent-neon);
 }
 
 .navbar__links {

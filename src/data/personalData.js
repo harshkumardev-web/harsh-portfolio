@@ -5,6 +5,7 @@ export const PERSONAL_INFO = {
   brandInitials: 'HK',
   logoImage: '/images/company/portfolio-logo.webp',
   name: 'Harsh Kumar',
+  brandTagline: 'Software Engineer & Web Developer',
   role: 'Frontend / React Developer',
   location: 'Ghaziabad, India',
   email: 'harshkumaar24@gmail.com', // Add your real email address here (e.g., 'you@example.com')

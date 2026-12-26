@@ -52,13 +52,10 @@ function Footer({ onNotify, onSelectService }) {
             <a
               href="#home"
               className="navbar__brand"
+              aria-label={`${PERSONAL_INFO.name} — ${PERSONAL_INFO.brandTagline}`}
               onClick={(event) => handleNavClick(event, 'home')}
             >
-              <BrandLogo />
-              <span className="navbar__brand-text">
-                {PERSONAL_INFO.name}
-                <span className="navbar__brand-dot">.</span>
-              </span>
+              <BrandLogo size="footer" />
             </a>
 
             <p className="footer__intro">{PERSONAL_INFO.footerIntro}</p>

@@ -111,7 +111,7 @@ function Navbar({ theme, onToggleTheme, onSelectService }) {
     };
 
     const handleResize = () => {
-      if (window.innerWidth > 1120) setMenuOpen(false);
+      if (window.innerWidth > 1180) setMenuOpen(false);
     };
 
     window.addEventListener('keydown', handleKeyDown);
@@ -174,13 +174,10 @@ function Navbar({ theme, onToggleTheme, onSelectService }) {
           <a
             href="#home"
             className="navbar__brand"
+            aria-label={`${PERSONAL_INFO.name} — ${PERSONAL_INFO.brandTagline}`}
             onClick={(event) => handleNavClick(event, 'home')}
           >
-            <BrandLogo />
-            <span className="navbar__brand-text">
-              {PERSONAL_INFO.name}
-              <span className="navbar__brand-dot">.</span>
-            </span>
+            <BrandLogo size="header" />
           </a>
 
           <nav className="navbar__links" aria-label="Primary navigation">
@@ -337,11 +334,7 @@ function Navbar({ theme, onToggleTheme, onSelectService }) {
       >
         <div className="mobile-drawer__header">
           <span className="navbar__brand">
-            <BrandLogo />
-            <span className="navbar__brand-text">
-              {PERSONAL_INFO.name}
-              <span className="navbar__brand-dot">.</span>
-            </span>
+            <BrandLogo size="header" />
           </span>
           <button
             type="button"
