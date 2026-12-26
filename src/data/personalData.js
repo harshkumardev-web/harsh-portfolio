@@ -1,4 +1,4 @@
-// Editable personal profile, navigation, hero, statistics, about, and contact data.
+// Editable personal profile, navigation, hero, about, and contact data.
 // Leave links or image paths empty until you add your real assets/URLs.
 
 export const PERSONAL_INFO = {
@@ -103,47 +103,6 @@ export const HERO_DATA = {
     },
   ],
 };
-
-// Set `numericValue` (e.g., 2, 12, 8, 100) to trigger smooth count-up animation.
-// Left as `null` intentionally so no fake achievements are displayed.
-export const STATISTICS_DATA = [
-  {
-    id: 'experience',
-    label: 'Years of Experience',
-    numericValue: null,
-    suffix: '+',
-    placeholder: '—',
-    helper: 'Edit in personalData.js',
-    iconKey: 'briefcase',
-  },
-  {
-    id: 'projects',
-    label: 'Projects Completed',
-    numericValue: null,
-    suffix: '+',
-    placeholder: '—',
-    helper: 'Edit in personalData.js',
-    iconKey: 'folder',
-  },
-  {
-    id: 'clients',
-    label: 'Happy Clients',
-    numericValue: null,
-    suffix: '+',
-    placeholder: '—',
-    helper: 'Edit in personalData.js',
-    iconKey: 'users',
-  },
-  {
-    id: 'dedication',
-    label: 'Dedication',
-    numericValue: null,
-    suffix: '%',
-    placeholder: '—',
-    helper: 'Edit in personalData.js',
-    iconKey: 'flame',
-  },
-];
 
 export const ABOUT_DATA = {
   eyebrow: 'Get To Know Me',

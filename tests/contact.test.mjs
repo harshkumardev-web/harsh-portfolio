@@ -5,7 +5,6 @@ import { getConfig } from '../api/_lib/config.js';
 import { buildClientAckHtml, buildOwnerEmailHtml } from '../api/_lib/email.js';
 import {
   escapeHtml,
-  neutralizeFormula,
   stripHeaderNewlines,
   validateContactPayload,
 } from '../api/_lib/validation.js';
@@ -106,11 +105,9 @@ test('validation rejects invalid email, phone, and unknown service', () => {
   assert.ok(result.errors.service);
 });
 
-test('security helpers neutralize HTML, header newlines, and spreadsheet formulas', () => {
+test('security helpers neutralize HTML and header newlines', () => {
   assert.equal(escapeHtml('<script>alert("x")</script>'), '&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;');
   assert.equal(stripHeaderNewlines('Name\r\nBcc:evil@x.com'), 'Name  Bcc:evil@x.com');
-  assert.equal(neutralizeFormula('=SUM(A1:A2)'), "'=SUM(A1:A2)");
-  assert.equal(neutralizeFormula('Normal text'), 'Normal text');
 });
 
 test('email HTML templates safely escape user XSS payloads', () => {

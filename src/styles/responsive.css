@@ -101,10 +101,6 @@
   .tech-card--bottom-left { bottom: 8%; left: 0; }
   .tech-card--bottom-right { bottom: 4%; right: 0; }
 
-  .stats-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .about-grid,
   .contact-grid {
     grid-template-columns: 1fr;
@@ -262,15 +258,6 @@
     grid-template-columns: 1fr;
   }
 
-  .stats-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.85rem;
-  }
-
-  .stat-card {
-    padding: 1.35rem 0.9rem;
-  }
-
   .skills-grid {
     grid-template-columns: 1fr;
   }
@@ -370,10 +357,6 @@
 
   .navbar__actions {
     gap: 0.5rem;
-  }
-
-  .stats-grid {
-    grid-template-columns: 1fr;
   }
 }
 

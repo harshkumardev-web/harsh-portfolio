@@ -35,13 +35,6 @@ export function escapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
-// Defensive escaping for CSV/spreadsheet viewers when exporting outside RAW mode
-export function neutralizeFormula(value) {
-  const str = String(value ?? '');
-  if (!str) return '';
-  return /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
-}
-
 export function validateContactPayload(rawBody) {
   if (!rawBody || typeof rawBody !== 'object' || Array.isArray(rawBody)) {
     return {
