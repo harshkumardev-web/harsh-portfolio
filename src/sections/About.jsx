@@ -91,7 +91,7 @@ function About({ onNotify }) {
   };
 
   return (
-    <section id="about" className="section section--alt" aria-labelledby="about-heading">
+    <section id="about" className="section section--alt py-10 md:py-14" aria-labelledby="about-heading">
       <div className="container">
         <ScrollReveal>
           <SectionHeading
@@ -133,7 +133,7 @@ function About({ onNotify }) {
             </div>
           </ScrollReveal>
 
-          <ScrollReveal delay={120}>
+          <ScrollReveal delay={40}>
             <aside className="profile-info-card glass-card" aria-label="Profile information">
               <div className="profile-info-card__header">
                 <div className="profile-info-card__avatar">

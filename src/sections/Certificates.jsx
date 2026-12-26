@@ -19,7 +19,7 @@ function Certificates() {
   }, []);
 
   return (
-    <section id="certificates" className="section" aria-label="Certificates and achievements">
+    <section id="certificates" className="section py-10 md:py-14" aria-label="Certificates and achievements">
       <div className="container">
         <ScrollReveal>
           <SectionHeading
@@ -29,9 +29,9 @@ function Certificates() {
           />
         </ScrollReveal>
 
-        <div className="certs-grid">
+        <div className="certs-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {CERTIFICATES_DATA.map((certificate, index) => (
-            <ScrollReveal key={certificate.id} delay={(index % 3) * 70}>
+            <ScrollReveal key={certificate.id} delay={(index % 3) * 25}>
               <CertificateCard certificate={certificate} onView={handleOpen} />
             </ScrollReveal>
           ))}

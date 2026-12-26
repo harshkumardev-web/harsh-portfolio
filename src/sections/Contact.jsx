@@ -353,7 +353,7 @@ function Contact({ prefillSubject = '', onClearPrefill, onNotify }) {
   };
 
   return (
-    <section id="contact" className="section" aria-label="Contact section">
+    <section id="contact" className="section py-10 md:py-14" aria-label="Contact section">
       <div className="container">
         <ScrollReveal>
           <SectionHeading
@@ -509,7 +509,7 @@ function Contact({ prefillSubject = '', onClearPrefill, onNotify }) {
           </ScrollReveal>
 
           {/* Right Card: Backend-Connected Enquiry Form */}
-          <ScrollReveal delay={100}>
+          <ScrollReveal delay={40}>
             <div className="contact-form-card glass-card">
               <form className="contact-form" onSubmit={handleSubmit} noValidate>
                 {/* Hidden honeypot field against spam bots */}

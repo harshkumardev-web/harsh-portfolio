@@ -18,7 +18,7 @@ function Projects({ onNotify }) {
   const hasMore = PROJECTS_DATA.length > INITIAL_COUNT;
 
   return (
-    <section id="projects" className="section section--alt" aria-label="My projects">
+    <section id="projects" className="section section--alt py-10 md:py-14" aria-label="My projects">
       <div className="container">
         <ScrollReveal>
           <SectionHeading
@@ -28,9 +28,9 @@ function Projects({ onNotify }) {
           />
         </ScrollReveal>
 
-        <div className="projects-grid">
+        <div className="projects-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {visibleProjects.map((project, index) => (
-            <ScrollReveal key={project.id} delay={(index % 3) * 70}>
+            <ScrollReveal key={project.id} delay={(index % 3) * 25}>
               <ProjectCard
                 project={project}
                 placeholderFolder="public/images/projects/"

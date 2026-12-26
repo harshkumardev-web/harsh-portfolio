@@ -25,7 +25,7 @@ const SERVICE_ICON_MAP = {
 
 function Services({ highlightedServiceId = '' }) {
   return (
-    <section id="services" className="section section--alt" aria-label="Services">
+    <section id="services" className="section section--alt py-10 md:py-14" aria-label="Services">
       <div className="container">
         <ScrollReveal>
           <SectionHeading
@@ -35,14 +35,14 @@ function Services({ highlightedServiceId = '' }) {
           />
         </ScrollReveal>
 
-        <div className="services-grid">
+        <div className="services-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
           {CORE_SERVICES.map((service, index) => {
             const Icon = SERVICE_ICON_MAP[service.iconKey] || Layout;
             const isHighlighted = highlightedServiceId === service.id;
             return (
               <ScrollReveal
                 key={service.id}
-                delay={(index % 4) * 60}
+                delay={(index % 4) * 20}
                 className="service-card-wrap"
               >
                 <article

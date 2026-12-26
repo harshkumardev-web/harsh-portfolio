@@ -112,7 +112,7 @@ function ExperienceCard({ item }) {
 
 function Experience() {
   return (
-    <section id="experience" className="section section--alt" aria-label="Work experience">
+    <section id="experience" className="section section--alt py-10 md:py-14" aria-label="Work experience">
       <div className="container">
         <ScrollReveal>
           <SectionHeading
@@ -124,7 +124,7 @@ function Experience() {
 
         <div className="timeline">
           {EXPERIENCE_DATA.map((item, index) => (
-            <ScrollReveal key={item.id} delay={index * 90}>
+            <ScrollReveal key={item.id} delay={index * 30}>
               <ExperienceCard item={item} />
             </ScrollReveal>
           ))}

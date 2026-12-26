@@ -16,25 +16,34 @@ function ScrollReveal({ children, className = '', delay = 0 }) {
       return undefined;
     }
 
+    // Instantly reveal items already inside or above the viewport (prevents blank delays on fast mobile scroll)
+    const rect = element.getBoundingClientRect();
+    if (rect.top < window.innerHeight + 80) {
+      setVisible(true);
+      return undefined;
+    }
+
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
+        if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight + 80) {
           setVisible(true);
           observer.unobserve(element);
         }
       },
-      { threshold: 0.1, rootMargin: '0px 0px -36px 0px' }
+      { threshold: 0, rootMargin: '0px 0px 100px 0px' }
     );
 
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
 
+  const cappedDelay = Math.min(delay, 60);
+
   return (
     <div
       ref={ref}
       className={`reveal ${visible ? 'reveal--visible' : ''} ${className}`.trim()}
-      style={{ '--reveal-delay': `${delay}ms` }}
+      style={{ '--reveal-delay': `${cappedDelay}ms` }}
     >
       {children}
     </div>

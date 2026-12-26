@@ -37,13 +37,16 @@ function Navbar({ theme, onToggleTheme, onSelectService }) {
   const [activeId, setActiveId] = useState('home');
   const [servicesOpen, setServicesOpen] = useState(false);
   const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
+  const [pillStyle, setPillStyle] = useState({ left: 0, width: 0, opacity: 0 });
 
   const dropdownRef = useRef(null);
   const closeTimerRef = useRef(null);
+  const navLinksRef = useRef(null);
+  const itemRefs = useRef({});
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 18);
+      setScrolled(window.scrollY > 12);
     };
 
     handleScroll();
@@ -51,28 +54,81 @@ function Navbar({ theme, onToggleTheme, onSelectService }) {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  // Deterministic scroll-spy for smooth gliding header pill across all sections
   useEffect(() => {
-    const sections = NAV_LINKS.map((link) => document.getElementById(link.id)).filter(Boolean);
-    if (!sections.length || !('IntersectionObserver' in window)) return undefined;
+    const sectionIds = NAV_LINKS.map((link) => link.id);
+    let rafId = null;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]?.target?.id) {
-          setActiveId(visible[0].target.id);
-        }
-      },
-      {
-        rootMargin: '-28% 0px -55% 0px',
-        threshold: [0.1, 0.25, 0.5],
+    const updateActiveSection = () => {
+      rafId = null;
+      const scrollY = window.scrollY;
+      if (scrollY < 90) {
+        setActiveId('home');
+        return;
       }
-    );
 
-    sections.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      if (maxScroll > 0 && scrollY >= maxScroll - 48) {
+        setActiveId(sectionIds[sectionIds.length - 1]);
+        return;
+      }
+
+      const probeY = 128;
+      let current = 'home';
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        if (el.getBoundingClientRect().top <= probeY) {
+          current = id;
+        }
+      }
+      setActiveId(current);
+    };
+
+    const onScroll = () => {
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(updateActiveSection);
+      }
+    };
+
+    updateActiveSection();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
   }, []);
+
+  // Measure active desktop nav button/link for GPU-transformed gliding indicator pill
+  useEffect(() => {
+    const updatePill = () => {
+      const container = navLinksRef.current;
+      const target = itemRefs.current[activeId];
+      if (!container || !target || container.offsetParent === null) {
+        setPillStyle((prev) => (prev.opacity === 0 ? prev : { ...prev, opacity: 0 }));
+        return;
+      }
+
+      const cRect = container.getBoundingClientRect();
+      const tRect = target.getBoundingClientRect();
+      const nextLeft = Math.round((tRect.left - cRect.left) * 10) / 10;
+      const nextWidth = Math.round(tRect.width * 10) / 10;
+      setPillStyle({ left: nextLeft, width: nextWidth, opacity: 1 });
+    };
+
+    updatePill();
+    const rafId = window.requestAnimationFrame(updatePill);
+    window.addEventListener('resize', updatePill, { passive: true });
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(updatePill).catch(() => {});
+    }
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', updatePill);
+    };
+  }, [activeId]);
 
   useEffect(() => {
     document.body.classList.toggle('scroll-locked', menuOpen);
@@ -180,7 +236,16 @@ function Navbar({ theme, onToggleTheme, onSelectService }) {
             <BrandLogo size="header" />
           </a>
 
-          <nav className="navbar__links" aria-label="Primary navigation">
+          <nav ref={navLinksRef} className="navbar__links" aria-label="Primary navigation">
+            <span
+              className="navbar__active-pill"
+              aria-hidden="true"
+              style={{
+                width: `${pillStyle.width}px`,
+                transform: `translate3d(${pillStyle.left}px, 0, 0)`,
+                opacity: pillStyle.opacity,
+              }}
+            />
             {NAV_LINKS.map((link) => {
               if (link.hasDropdown) {
                 const isActive = activeId === link.id || servicesOpen;
@@ -193,6 +258,9 @@ function Navbar({ theme, onToggleTheme, onSelectService }) {
                     onMouseLeave={handleMouseLeave}
                   >
                     <button
+                      ref={(el) => {
+                        if (el) itemRefs.current[link.id] = el;
+                      }}
                       type="button"
                       className={`navbar__link navbar__link--dropdown ${
                         isActive ? 'navbar__link--active' : ''
@@ -283,6 +351,9 @@ function Navbar({ theme, onToggleTheme, onSelectService }) {
               return (
                 <a
                   key={link.id}
+                  ref={(el) => {
+                    if (el) itemRefs.current[link.id] = el;
+                  }}
                   href={link.href}
                   className={`navbar__link ${activeId === link.id ? 'navbar__link--active' : ''}`}
                   aria-current={activeId === link.id ? 'page' : undefined}

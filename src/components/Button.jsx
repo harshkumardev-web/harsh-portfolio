@@ -14,7 +14,7 @@ function Button({
   const classes = [
     'btn',
     `btn--${variant}`,
-    size === 'sm' ? 'btn--sm' : '',
+    size === 'xs' ? 'btn--xs' : size === 'sm' ? 'btn--sm' : '',
     className,
   ]
     .filter(Boolean)

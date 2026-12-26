@@ -361,7 +361,7 @@ function InteractiveShowcase({ projects, onNotify }) {
                     initial="enter"
                     animate="center"
                     exit="exit"
-                    transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+                    transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
                     className="showcase-slide"
                   >
                     {hasImage ? (

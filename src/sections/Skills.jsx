@@ -37,7 +37,7 @@ function Skills() {
       : SKILLS_DATA.filter((skill) => skill.category === selectedCategory);
 
   return (
-    <section id="skills" className="section" aria-label="Skills and technologies">
+    <section id="skills" className="section py-10 md:py-14" aria-label="Skills and technologies">
       <div className="container">
         <ScrollReveal>
           <SectionHeading
@@ -64,11 +64,11 @@ function Skills() {
           ))}
         </div>
 
-        <div className="skills-grid">
+        <div className="skills-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {filteredSkills.map((skill, index) => {
             const Icon = SKILL_ICON_MAP[skill.iconKey] || Sparkles;
             return (
-              <ScrollReveal key={skill.id} delay={(index % 4) * 60}>
+              <ScrollReveal key={skill.id} delay={(index % 4) * 20}>
                 <article
                   className="skill-card glass-card glass-card--interactive"
                   style={{ '--skill-accent': skill.accent }}

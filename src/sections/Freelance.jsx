@@ -27,7 +27,7 @@ const FREELANCE_ICON_MAP = {
 
 function Freelance({ onHireClick, onNotify }) {
   return (
-    <section id="freelance" className="section" aria-label="Freelance website development">
+    <section id="freelance" className="section py-10 md:py-14" aria-label="Freelance website development">
       <div className="container">
         <ScrollReveal>
           <SectionHeading
@@ -37,9 +37,9 @@ function Freelance({ onHireClick, onNotify }) {
           />
         </ScrollReveal>
 
-        <ScrollReveal delay={80}>
+        <ScrollReveal delay={30}>
           <div className="freelance-showcase">
-            <div className="freelance-services-grid">
+            <div className="freelance-services-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {FREELANCE_SERVICES.map((service) => {
                 const Icon = FREELANCE_ICON_MAP[service.iconKey] || Code2;
                 return (

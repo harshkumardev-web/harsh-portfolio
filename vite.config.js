@@ -3,6 +3,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
 
 function loadDotEnvFile(filename) {
   const filePath = path.resolve(process.cwd(), filename);
@@ -85,7 +86,7 @@ function localApiDevPlugin() {
 }
 
 export default defineConfig({
-  plugins: [react(), localApiDevPlugin()],
+  plugins: [tailwindcss(), react(), localApiDevPlugin()],
   build: {
     cssCodeSplit: true,
     rollupOptions: {
