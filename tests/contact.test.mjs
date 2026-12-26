@@ -386,7 +386,7 @@ test('WireWeb WhatsApp Web API sends Bearer + device_id + text and handles error
     wireweb: {
       apiKey: 'ww_test_key',
       deviceId: 'dev_bcebd8bdf040',
-      apiUrl: 'https://api.wireweb.co.in/v1/messages/send',
+      apiUrl: 'https://app.wireweb.co.in/api/v1/messages/send',
       recipientNumber: '919410687559',
       enabled: true,
     },
@@ -414,7 +414,7 @@ test('WireWeb WhatsApp Web API sends Bearer + device_id + text and handles error
 
   assert.equal(okResult.sent, true);
   assert.equal(okResult.messageId, 'ww_msg_123');
-  assert.equal(capturedUrl, 'https://api.wireweb.co.in/v1/messages/send');
+  assert.equal(capturedUrl, 'https://app.wireweb.co.in/api/v1/messages/send');
   assert.equal(capturedHeaders.Authorization, 'Bearer ww_test_key');
   assert.equal(capturedBody.device_id, 'dev_bcebd8bdf040');
   assert.equal(capturedBody.to, '+919410687559');
@@ -424,7 +424,7 @@ test('WireWeb WhatsApp Web API sends Bearer + device_id + text and handles error
 
   const insecureResult = await sendOwnerWireWebNotification(
     { ...VALID_PAYLOAD, leadId: 'HK-WW-2', submissionDate: '2026-12-26', submissionTime: '12:10 PM IST' },
-    { ...wwConfig, wireweb: { ...wwConfig.wireweb, apiUrl: 'http://api.wireweb.co.in/v1/messages/send' } },
+    { ...wwConfig, wireweb: { ...wwConfig.wireweb, apiUrl: 'http://app.wireweb.co.in/api/v1/messages/send' } },
     async () => { throw new Error('Should not fetch insecure HTTP'); }
   );
   assert.equal(insecureResult.sent, false);
@@ -454,7 +454,7 @@ test('POST /api/contact uses WireWeb when Meta Cloud API is disabled', async () 
       wireweb: {
         apiKey: 'ww_test_key',
         deviceId: 'dev_bcebd8bdf040',
-        apiUrl: 'https://api.wireweb.co.in/v1/messages/send',
+        apiUrl: 'https://app.wireweb.co.in/api/v1/messages/send',
         recipientNumber: '919410687559',
         enabled: true,
       },
@@ -487,7 +487,7 @@ test('POST /api/contact returns 207 partial when WireWeb fails', async () => {
       wireweb: {
         apiKey: 'ww_test_key',
         deviceId: 'dev_bcebd8bdf040',
-        apiUrl: 'https://api.wireweb.co.in/v1/messages/send',
+        apiUrl: 'https://app.wireweb.co.in/api/v1/messages/send',
         recipientNumber: '919410687559',
         enabled: true,
       },
@@ -529,7 +529,7 @@ test('config enables WireWeb when required vars are set', () => {
     assert.equal(cfg.wireweb.enabled, true);
     assert.equal(cfg.wireweb.deviceId, 'dev_bcebd8bdf040');
     assert.equal(cfg.wireweb.recipientNumber, '919410687559');
-    assert.equal(cfg.wireweb.apiUrl, 'https://api.wireweb.co.in/v1/messages/send');
+    assert.equal(cfg.wireweb.apiUrl, 'https://app.wireweb.co.in/api/v1/messages/send');
   } finally {
     if (prevKey === undefined) delete process.env.WIREWEB_API_KEY;
     else process.env.WIREWEB_API_KEY = prevKey;

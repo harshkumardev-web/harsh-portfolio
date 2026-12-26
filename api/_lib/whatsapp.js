@@ -222,7 +222,9 @@ export async function sendOwnerWireWebNotification(lead, config, fetchImpl = fet
     return {
       sent: false,
       skipped: false,
-      error: error.message || 'WireWeb network error',
+      error: error.cause?.code
+        ? `${error.message || 'WireWeb network error'} (${error.cause.code})`
+        : error.message || 'WireWeb network error',
     };
   }
 }

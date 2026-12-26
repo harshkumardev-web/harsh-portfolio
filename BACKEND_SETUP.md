@@ -88,7 +88,7 @@ UPSTASH_REDIS_REST_TOKEN=
 # Optional alternative: WireWeb WhatsApp Web API
 WIREWEB_API_KEY=
 WIREWEB_DEVICE_ID=
-WIREWEB_API_URL=https://api.wireweb.co.in/v1/messages/send
+WIREWEB_API_URL=https://app.wireweb.co.in/api/v1/messages/send
 ```
 
 > **Never commit `.env`, `.env.local`, API keys, or access tokens to GitHub.**

@@ -22,7 +22,7 @@ export function getConfig() {
   // WireWeb WhatsApp Web API (optional automatic owner notification)
   const wirewebApiKey = readEnv('WIREWEB_API_KEY');
   const wirewebDeviceId = readEnv('WIREWEB_DEVICE_ID');
-  const wirewebApiUrl = readEnv('WIREWEB_API_URL') || 'https://api.wireweb.co.in/v1/messages/send';
+  const wirewebApiUrl = readEnv('WIREWEB_API_URL') || 'https://app.wireweb.co.in/api/v1/messages/send';
   const wirewebRecipient = readEnv('WHATSAPP_RECIPIENT_NUMBER') || whatsappNumber;
 
   const portfolioOrigin = readEnv('PORTFOLIO_ORIGIN');
