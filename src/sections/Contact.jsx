@@ -255,7 +255,8 @@ function Contact({ prefillSubject = '', onClearPrefill, onNotify }) {
         if (
           health?.integrations &&
           !health.integrations.resendEmail &&
-          !health.integrations.whatsappCloud
+          !health.integrations.whatsappCloud &&
+          !health.integrations.wirewebWhatsApp
         ) {
           setStatus({
             type: 'info',

@@ -9,7 +9,11 @@ import {
   stripHeaderNewlines,
   validateContactPayload,
 } from '../api/_lib/validation.js';
-import { buildWhatsAppUrl, sendOwnerWhatsAppNotification } from '../api/_lib/whatsapp.js';
+import {
+  buildWhatsAppUrl,
+  sendOwnerWhatsAppNotification,
+  sendOwnerWireWebNotification,
+} from '../api/_lib/whatsapp.js';
 
 function createMockRes() {
   const headers = {};
@@ -372,5 +376,168 @@ test('config enables Meta WhatsApp Cloud API when required vars are set', () => 
     else process.env.WHATSAPP_PHONE_NUMBER_ID = prevId;
     if (prevRec === undefined) delete process.env.WHATSAPP_RECIPIENT_NUMBER;
     else process.env.WHATSAPP_RECIPIENT_NUMBER = prevRec;
+  }
+});
+
+test('WireWeb WhatsApp Web API sends Bearer + device_id + text and handles errors', async () => {
+  const wwConfig = {
+    ...FULL_CONFIG,
+    whatsappCloud: { ...FULL_CONFIG.whatsappCloud, enabled: false },
+    wireweb: {
+      apiKey: 'ww_test_key',
+      deviceId: 'dev_bcebd8bdf040',
+      apiUrl: 'https://api.wireweb.co.in/v1/messages/send',
+      recipientNumber: '919410687559',
+      enabled: true,
+    },
+  };
+
+  let capturedUrl = '';
+  let capturedHeaders = null;
+  let capturedBody = null;
+
+  const okResult = await sendOwnerWireWebNotification(
+    { ...VALID_PAYLOAD, leadId: 'HK-WW-1', submissionDate: '2026-12-26', submissionTime: '12:10 PM IST' },
+    wwConfig,
+    async (url, opts) => {
+      capturedUrl = url;
+      capturedHeaders = opts.headers;
+      capturedBody = JSON.parse(opts.body);
+      return {
+        ok: true,
+        async json() {
+          return { ok: true, message_id: 'ww_msg_123' };
+        },
+      };
+    }
+  );
+
+  assert.equal(okResult.sent, true);
+  assert.equal(okResult.messageId, 'ww_msg_123');
+  assert.equal(capturedUrl, 'https://api.wireweb.co.in/v1/messages/send');
+  assert.equal(capturedHeaders.Authorization, 'Bearer ww_test_key');
+  assert.equal(capturedBody.device_id, 'dev_bcebd8bdf040');
+  assert.equal(capturedBody.to, '+919410687559');
+  assert.equal(capturedBody.type, 'text');
+  assert.ok(capturedBody.text.includes('HK-WW-1'));
+  assert.ok(capturedBody.text.includes('Riya Sharma'));
+
+  const insecureResult = await sendOwnerWireWebNotification(
+    { ...VALID_PAYLOAD, leadId: 'HK-WW-2', submissionDate: '2026-12-26', submissionTime: '12:10 PM IST' },
+    { ...wwConfig, wireweb: { ...wwConfig.wireweb, apiUrl: 'http://api.wireweb.co.in/v1/messages/send' } },
+    async () => { throw new Error('Should not fetch insecure HTTP'); }
+  );
+  assert.equal(insecureResult.sent, false);
+  assert.ok(insecureResult.error.includes('https://'));
+
+  const errResult = await sendOwnerWireWebNotification(
+    { ...VALID_PAYLOAD, leadId: 'HK-WW-3', submissionDate: '2026-12-26', submissionTime: '12:10 PM IST' },
+    wwConfig,
+    async () => ({
+      ok: false,
+      status: 401,
+      async json() {
+        return { error: 'Invalid API key' };
+      },
+    })
+  );
+  assert.equal(errResult.sent, false);
+  assert.equal(errResult.error, 'Invalid API key');
+});
+
+test('POST /api/contact uses WireWeb when Meta Cloud API is disabled', async () => {
+  let wirewebCalls = 0;
+  const handler = createContactHandler({
+    getConfig: () => ({
+      ...FULL_CONFIG,
+      whatsappCloud: { ...FULL_CONFIG.whatsappCloud, enabled: false },
+      wireweb: {
+        apiKey: 'ww_test_key',
+        deviceId: 'dev_bcebd8bdf040',
+        apiUrl: 'https://api.wireweb.co.in/v1/messages/send',
+        recipientNumber: '919410687559',
+        enabled: true,
+      },
+    }),
+    checkRateLimit: async () => ({ allowed: true, remaining: 9, resetSeconds: 600, persistent: false }),
+    getStoredSubmission: async () => null,
+    storeSubmissionResult: async () => {},
+    sendEnquiryEmails: async () => ({
+      ownerResult: { sent: true, error: null },
+      clientAckResult: { sent: true, error: null },
+    }),
+    sendOwnerWireWebNotification: async () => {
+      wirewebCalls += 1;
+      return { sent: true, skipped: false, messageId: 'ww_msg_99', error: null };
+    },
+  });
+
+  const res = createMockRes();
+  await handler(createMockReq({ body: VALID_PAYLOAD }), res);
+  assert.equal(res.statusCode, 201);
+  assert.equal(res.body.integrations.ownerWhatsApp, 'sent');
+  assert.equal(wirewebCalls, 1);
+});
+
+test('POST /api/contact returns 207 partial when WireWeb fails', async () => {
+  const handler = createContactHandler({
+    getConfig: () => ({
+      ...FULL_CONFIG,
+      whatsappCloud: { ...FULL_CONFIG.whatsappCloud, enabled: false },
+      wireweb: {
+        apiKey: 'ww_test_key',
+        deviceId: 'dev_bcebd8bdf040',
+        apiUrl: 'https://api.wireweb.co.in/v1/messages/send',
+        recipientNumber: '919410687559',
+        enabled: true,
+      },
+    }),
+    checkRateLimit: async () => ({ allowed: true, remaining: 9, resetSeconds: 600, persistent: false }),
+    getStoredSubmission: async () => null,
+    storeSubmissionResult: async () => {},
+    sendEnquiryEmails: async () => ({
+      ownerResult: { sent: true, error: null },
+      clientAckResult: { sent: true, error: null },
+    }),
+    sendOwnerWireWebNotification: async () => ({
+      sent: false,
+      skipped: false,
+      error: 'Device disconnected',
+    }),
+  });
+
+  const res = createMockRes();
+  await handler(createMockReq({ body: VALID_PAYLOAD }), res);
+  assert.equal(res.statusCode, 207);
+  assert.equal(res.body.partial, true);
+  assert.equal(res.body.integrations.ownerWhatsApp, 'failed');
+});
+
+test('config enables WireWeb when required vars are set', () => {
+  const prevKey = process.env.WIREWEB_API_KEY;
+  const prevDev = process.env.WIREWEB_DEVICE_ID;
+  const prevRec = process.env.WHATSAPP_RECIPIENT_NUMBER;
+  const prevNum = process.env.WHATSAPP_NUMBER;
+
+  try {
+    process.env.WIREWEB_API_KEY = 'ww_test_key';
+    process.env.WIREWEB_DEVICE_ID = 'dev_bcebd8bdf040';
+    delete process.env.WHATSAPP_RECIPIENT_NUMBER;
+    process.env.WHATSAPP_NUMBER = '919410687559';
+
+    const cfg = getConfig();
+    assert.equal(cfg.wireweb.enabled, true);
+    assert.equal(cfg.wireweb.deviceId, 'dev_bcebd8bdf040');
+    assert.equal(cfg.wireweb.recipientNumber, '919410687559');
+    assert.equal(cfg.wireweb.apiUrl, 'https://api.wireweb.co.in/v1/messages/send');
+  } finally {
+    if (prevKey === undefined) delete process.env.WIREWEB_API_KEY;
+    else process.env.WIREWEB_API_KEY = prevKey;
+    if (prevDev === undefined) delete process.env.WIREWEB_DEVICE_ID;
+    else process.env.WIREWEB_DEVICE_ID = prevDev;
+    if (prevRec === undefined) delete process.env.WHATSAPP_RECIPIENT_NUMBER;
+    else process.env.WHATSAPP_RECIPIENT_NUMBER = prevRec;
+    if (prevNum === undefined) delete process.env.WHATSAPP_NUMBER;
+    else process.env.WHATSAPP_NUMBER = prevNum;
   }
 });

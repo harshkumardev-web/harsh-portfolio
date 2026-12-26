@@ -16,6 +16,7 @@ export default function healthHandler(req, res) {
     integrations: {
       resendEmail: config.resend.enabled,
       whatsappCloud: config.whatsappCloud.enabled,
+      wirewebWhatsApp: Boolean(config.wireweb?.enabled),
       whatsappClickToChat: Boolean(config.whatsappNumber.replace(/\D/g, '').length >= 10),
       persistentRateLimit: config.upstash.enabled,
     },

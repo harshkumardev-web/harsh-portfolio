@@ -160,3 +160,69 @@ export async function sendOwnerWhatsAppNotification(lead, config, fetchImpl = fe
     };
   }
 }
+
+// Sends an automatic notification to the owner's WhatsApp via WireWeb's REST API
+// (matches the WireWeb dashboard format: Authorization: Bearer, device_id, to, type, text).
+export async function sendOwnerWireWebNotification(lead, config, fetchImpl = fetch) {
+  const ww = config.wireweb;
+  if (!ww?.enabled) {
+    return { sent: false, skipped: true, error: null };
+  }
+
+  let endpoint;
+  try {
+    const parsed = new URL(ww.apiUrl);
+    if (parsed.protocol !== 'https:') {
+      return { sent: false, skipped: false, error: 'WIREWEB_API_URL must use https://' };
+    }
+    endpoint = parsed.toString();
+  } catch {
+    return { sent: false, skipped: false, error: 'Invalid WIREWEB_API_URL' };
+  }
+
+  const body = {
+    device_id: ww.deviceId,
+    to: `+${ww.recipientNumber}`,
+    type: 'text',
+    text: buildOwnerWhatsAppText(lead),
+  };
+
+  try {
+    const signal =
+      typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function'
+        ? AbortSignal.timeout(10000)
+        : undefined;
+
+    const response = await fetchImpl(endpoint, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${ww.apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(body),
+      ...(signal ? { signal } : {}),
+    });
+
+    const json = await response.json().catch(() => null);
+    if (!response.ok || json?.ok === false || json?.success === false || json?.error) {
+      const errMsg =
+        (typeof json?.error === 'string' ? json.error : json?.error?.message) ||
+        json?.message ||
+        `WireWeb HTTP ${response.status}`;
+      return { sent: false, skipped: false, error: errMsg };
+    }
+
+    return {
+      sent: true,
+      skipped: false,
+      messageId: json?.message_id || json?.id || json?.data?.id || null,
+      error: null,
+    };
+  } catch (error) {
+    return {
+      sent: false,
+      skipped: false,
+      error: error.message || 'WireWeb network error',
+    };
+  }
+}

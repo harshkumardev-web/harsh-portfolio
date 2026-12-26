@@ -19,6 +19,12 @@ export function getConfig() {
   const whatsappTemplateLang = readEnv('WHATSAPP_TEMPLATE_LANG') || 'en_US';
   const whatsappApiVersion = readEnv('WHATSAPP_API_VERSION') || 'v21.0';
 
+  // WireWeb WhatsApp Web API (optional automatic owner notification)
+  const wirewebApiKey = readEnv('WIREWEB_API_KEY');
+  const wirewebDeviceId = readEnv('WIREWEB_DEVICE_ID');
+  const wirewebApiUrl = readEnv('WIREWEB_API_URL') || 'https://api.wireweb.co.in/v1/messages/send';
+  const wirewebRecipient = readEnv('WHATSAPP_RECIPIENT_NUMBER') || whatsappNumber;
+
   const portfolioOrigin = readEnv('PORTFOLIO_ORIGIN');
 
   const upstashRedisUrl = readEnv('UPSTASH_REDIS_REST_URL').replace(/\/+$/, '');
@@ -48,6 +54,17 @@ export function getConfig() {
         whatsappAccessToken &&
           whatsappPhoneNumberId &&
           whatsappRecipientNumber.replace(/\D/g, '').length >= 10
+      ),
+    },
+    wireweb: {
+      apiKey: wirewebApiKey,
+      deviceId: wirewebDeviceId,
+      apiUrl: wirewebApiUrl,
+      recipientNumber: wirewebRecipient.replace(/\D/g, ''),
+      enabled: Boolean(
+        wirewebApiKey &&
+          wirewebDeviceId &&
+          wirewebRecipient.replace(/\D/g, '').length >= 10
       ),
     },
     upstash: {

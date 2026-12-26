@@ -6,7 +6,11 @@ import { getStoredSubmission, storeSubmissionResult } from './_lib/idempotency.j
 import { logEvent } from './_lib/logger.js';
 import { checkRateLimit } from './_lib/rateLimit.js';
 import { validateContactPayload } from './_lib/validation.js';
-import { buildWhatsAppUrl, sendOwnerWhatsAppNotification } from './_lib/whatsapp.js';
+import {
+  buildWhatsAppUrl,
+  sendOwnerWhatsAppNotification,
+  sendOwnerWireWebNotification,
+} from './_lib/whatsapp.js';
 
 const MAX_BODY_BYTES = 24 * 1024;
 
@@ -83,6 +87,7 @@ export function createContactHandler(deps = {}) {
   const setCached = deps.storeSubmissionResult || storeSubmissionResult;
   const sendEmails = deps.sendEnquiryEmails || sendEnquiryEmails;
   const sendWhatsApp = deps.sendOwnerWhatsAppNotification || sendOwnerWhatsAppNotification;
+  const sendWireWeb = deps.sendOwnerWireWebNotification || sendOwnerWireWebNotification;
 
   return async function contactHandler(req, res) {
     const config = loadConfig();
@@ -110,16 +115,21 @@ export function createContactHandler(deps = {}) {
     }
 
     // Fail fast (without burning rate limit) if no notification channel is configured yet
-    if (!config.resend.enabled && !config.whatsappCloud.enabled) {
+    const waCloudEnabled = Boolean(config.whatsappCloud?.enabled);
+    const wirewebEnabled = Boolean(config.wireweb?.enabled);
+    const waEnabled = waCloudEnabled || wirewebEnabled;
+
+    if (!config.resend.enabled && !waEnabled) {
       logEvent('warn', 'contact_backend_unconfigured', {
         emailEnabled: false,
         whatsappCloudEnabled: false,
+        wirewebEnabled: false,
       });
       return res.status(503).json({
         ok: false,
         code: 'BACKEND_NOT_CONFIGURED',
         error:
-          'Notifications are not configured yet. Please add Resend Email and/or Meta WhatsApp Cloud API environment variables in Vercel (see BACKEND_SETUP.md).',
+          'Notifications are not configured yet. Please add Resend Email and/or WhatsApp (Meta Cloud API or WireWeb) environment variables in Vercel (see BACKEND_SETUP.md).',
         integrations: {
           ownerEmail: 'not_configured',
           clientEmail: 'not_configured',
@@ -202,10 +212,10 @@ export function createContactHandler(deps = {}) {
     const integrations = {
       ownerEmail: config.resend.enabled ? 'pending' : 'not_configured',
       clientEmail: config.resend.enabled ? 'pending' : 'not_configured',
-      ownerWhatsApp: config.whatsappCloud.enabled ? 'pending' : 'not_configured',
+      ownerWhatsApp: waEnabled ? 'pending' : 'not_configured',
     };
 
-    // Dispatch Email and Meta WhatsApp Cloud API independently in parallel
+    // Dispatch Email and WhatsApp (Meta Cloud API or WireWeb) independently in parallel
     const tasks = [];
 
     if (config.resend.enabled) {
@@ -242,7 +252,7 @@ export function createContactHandler(deps = {}) {
       );
     }
 
-    if (config.whatsappCloud.enabled) {
+    if (waCloudEnabled) {
       tasks.push(
         sendWhatsApp(lead, config)
           .then((waResult) => {
@@ -257,6 +267,26 @@ export function createContactHandler(deps = {}) {
           .catch((error) => {
             integrations.ownerWhatsApp = 'failed';
             logEvent('error', 'whatsapp_cloud_unexpected_failure', {
+              leadId,
+              reason: error.message,
+            });
+          })
+      );
+    } else if (wirewebEnabled) {
+      tasks.push(
+        sendWireWeb(lead, config)
+          .then((waResult) => {
+            integrations.ownerWhatsApp = waResult.sent ? 'sent' : 'failed';
+            if (!waResult.sent && !waResult.skipped) {
+              logEvent('error', 'wireweb_whatsapp_send_failed', {
+                leadId,
+                reason: waResult.error,
+              });
+            }
+          })
+          .catch((error) => {
+            integrations.ownerWhatsApp = 'failed';
+            logEvent('error', 'wireweb_whatsapp_unexpected_failure', {
               leadId,
               reason: error.message,
             });
