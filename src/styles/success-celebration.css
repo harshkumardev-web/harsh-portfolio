@@ -1,0 +1,214 @@
+/* Lightweight scoped styles for Contact Form Success Celebration Popup & Confetti */
+
+.enquiry-celebration {
+  position: fixed;
+  inset: 0;
+  z-index: 260;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  pointer-events: none;
+}
+
+.enquiry-celebration__confetti {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.enquiry-confetti-piece {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--c-w, 8px);
+  height: var(--c-h, 5px);
+  border-radius: 2px;
+  background-color: var(--c-color, #a855f7);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: enquiryConfettiBurst var(--c-dur, 1.9s) cubic-bezier(0.16, 0.84, 0.34, 1) var(--c-delay, 0ms) forwards;
+}
+
+.enquiry-confetti-piece--circle {
+  border-radius: 9999px;
+}
+
+@keyframes enquiryConfettiBurst {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(0.5);
+  }
+  12% {
+    opacity: 1;
+    transform: translate3d(calc(var(--c-dx) * 0.48), calc(var(--c-dy) * 0.6), 0)
+      rotate(calc(var(--c-rot) * 0.35)) scale(1);
+  }
+  65% {
+    opacity: 1;
+    transform: translate3d(var(--c-dx), calc(var(--c-dy) + 56px), 0)
+      rotate(calc(var(--c-rot) * 0.82)) scale(0.95);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(var(--c-dx) * 1.12), calc(var(--c-dy) + 145px), 0)
+      rotate(var(--c-rot)) scale(0.75);
+  }
+}
+
+.enquiry-popup {
+  position: relative;
+  width: min(100%, 400px);
+  padding: 1.45rem 1.4rem 1.3rem;
+  border-radius: 18px;
+  text-align: center;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-bright);
+  box-shadow:
+    0 20px 56px rgba(20, 14, 41, 0.22),
+    0 0 0 1px rgba(139, 92, 246, 0.14);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  pointer-events: auto;
+  animation: enquiryPopupIn 280ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+[data-theme='dark'] .enquiry-popup {
+  box-shadow:
+    0 24px 64px rgba(2, 0, 12, 0.72),
+    0 0 32px rgba(139, 92, 246, 0.24);
+}
+
+.enquiry-popup--leaving {
+  animation: enquiryPopupOut 320ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+@keyframes enquiryPopupIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes enquiryPopupOut {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0) scale(0.96);
+  }
+}
+
+.enquiry-popup__close {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+  transition: color 150ms ease, background-color 150ms ease;
+}
+
+.enquiry-popup__close:hover {
+  color: var(--text-primary);
+  background: var(--bg-pill);
+}
+
+.enquiry-popup__icon {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 0.85rem;
+  border-radius: 9999px;
+  display: grid;
+  place-items: center;
+  color: #059669;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.34);
+}
+
+[data-theme='dark'] .enquiry-popup__icon {
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(52, 211, 153, 0.4);
+}
+
+.enquiry-popup__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.18rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--text-primary);
+}
+
+.enquiry-popup__body {
+  margin: 0.58rem 0 0;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.enquiry-popup__tagline {
+  margin: 0.72rem 0 0;
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-accent);
+}
+
+.enquiry-popup__sign {
+  margin: 0.32rem 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+@media (max-width: 420px) {
+  .enquiry-popup {
+    padding: 1.25rem 1.1rem 1.15rem;
+  }
+
+  .enquiry-popup__title {
+    font-size: 1.08rem;
+  }
+
+  .enquiry-popup__body {
+    font-size: 0.82rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enquiry-celebration__confetti {
+    display: none;
+  }
+
+  .enquiry-popup {
+    animation: enquiryFadeIn 160ms ease forwards;
+  }
+
+  .enquiry-popup--leaving {
+    animation: enquiryFadeOut 160ms ease forwards;
+  }
+
+  @keyframes enquiryFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes enquiryFadeOut {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
+}

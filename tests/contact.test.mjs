@@ -119,9 +119,42 @@ test('email HTML templates safely escape user XSS payloads', () => {
     submissionDate: '2026-12-26',
     submissionTime: '01:25 AM IST',
   };
-  assert.equal(buildOwnerEmailHtml(lead).includes('<script>'), false);
-  assert.equal(buildOwnerEmailHtml(lead).includes('&lt;script&gt;steal()&lt;/script&gt;'), true);
+  const ownerHtml = buildOwnerEmailHtml(lead, { siteUrl: 'https://harsh-portfolio-rho.vercel.app' });
+  assert.equal(ownerHtml.includes('<script>'), false);
+  assert.equal(ownerHtml.includes('&lt;script&gt;steal()&lt;/script&gt;'), true);
   assert.equal(buildClientAckHtml(lead).includes('<img src=x'), false);
+  assert.ok(ownerHtml.includes('https://harsh-portfolio-rho.vercel.app/images/company/portfolio-logo.webp'));
+  assert.ok(ownerHtml.includes('New Client Enquiry Received'));
+  assert.ok(ownerHtml.includes('word-break:normal;'));
+});
+
+test('email HTML template hides empty/null/undefined optional fields and handles long multiline values', () => {
+  const minimalLead = {
+    fullName: 'Aarav Verma',
+    email: 'very.long.email.address.for.testing@subdomain-example.co.in',
+    phone: '+91 98765 43210 0099',
+    company: '   ',
+    service: 'ERP / CRM / IMS Interface Development',
+    budget: null,
+    timeline: undefined,
+    subject: 'Not specified',
+    message: 'Line 1 with & special <chars>\nLine 2 with "quotes" and details.',
+    leadId: 'HK-20261227-EDGE01',
+    submissionDate: '2026-12-27',
+    submissionTime: '12:40 AM IST',
+  };
+  const html = buildOwnerEmailHtml(minimalLead);
+  assert.equal(html.includes('Company Name'), false);
+  assert.equal(html.includes('Project Budget'), false);
+  assert.equal(html.includes('Project Timeline'), false);
+  assert.equal(html.includes('>Subject<'), false);
+  assert.equal(html.includes('undefined'), false);
+  assert.equal(html.includes('null'), false);
+  assert.equal(html.includes('Not specified'), false);
+  assert.ok(html.includes('very.long.email.address.for.testing@subdomain-example.co.in'));
+  assert.ok(html.includes('ERP / CRM / IMS Interface Development'));
+  assert.ok(html.includes('&amp; special &lt;chars&gt;'));
+  assert.ok(html.includes('&quot;quotes&quot;'));
 });
 
 test('WhatsApp Click-to-Chat URL builder uses env number only and includes filled fields', () => {

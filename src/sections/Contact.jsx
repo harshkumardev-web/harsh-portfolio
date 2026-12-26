@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowUpRight,
@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { FaGithub, FaInstagram, FaLinkedinIn, FaWhatsapp } from 'react-icons/fa6';
 import Button from '../components/Button';
+import EnquirySuccessOverlay from '../components/EnquirySuccessOverlay';
 import ScrollReveal from '../components/ScrollReveal';
 import SectionHeading from '../components/SectionHeading';
 import {
@@ -133,6 +134,7 @@ function Contact({ prefillSubject = '', prefillService = '', onClearPrefill, onN
   const [status, setStatus] = useState(null); // { type: 'success' | 'partial' | 'info' | 'error', message, leadId?, whatsappUrl? }
   const [submitting, setSubmitting] = useState(false);
   const [copiedKey, setCopiedKey] = useState('');
+  const [celebrationKey, setCelebrationKey] = useState(0);
 
   const copyTimerRef = useRef(null);
   const submissionIdRef = useRef(createSubmissionId());
@@ -327,6 +329,7 @@ function Contact({ prefillSubject = '', prefillService = '', onClearPrefill, onN
         leadId: result.leadId || '',
         whatsappUrl: result.whatsappUrl || buildClientWhatsAppUrl(rawPhone, payload, result.leadId || ''),
       });
+      setCelebrationKey((prev) => prev + 1);
     } catch {
       setStatus({
         type: 'error',
@@ -338,6 +341,10 @@ function Contact({ prefillSubject = '', prefillService = '', onClearPrefill, onN
       setSubmitting(false);
     }
   };
+
+  const handleDismissCelebration = useCallback(() => {
+    setCelebrationKey(0);
+  }, []);
 
   const handleSocialClick = (event, social) => {
     if (!social.url) {
@@ -763,6 +770,11 @@ function Contact({ prefillSubject = '', prefillService = '', onClearPrefill, onN
           </ScrollReveal>
         </div>
       </div>
+
+      <EnquirySuccessOverlay
+        triggerKey={celebrationKey}
+        onDismiss={handleDismissCelebration}
+      />
     </section>
   );
 }
