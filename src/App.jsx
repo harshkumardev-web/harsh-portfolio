@@ -16,7 +16,7 @@ import Skills from './sections/Skills';
 const THEME_STORAGE_KEY = 'hk-portfolio-theme';
 
 const ROUTE_TITLES = {
-  '/': 'Harsh Kumar | Frontend / React Developer — Pan India',
+  '/': 'Harsh Kumar | Frontend / React Developer — Ghaziabad Lal Kuan',
   '/projects': 'Projects | Harsh Kumar — Frontend / React Developer',
   '/contact': "Let's Talk | Contact Harsh Kumar",
 };

@@ -7,7 +7,7 @@ export const PERSONAL_INFO = {
   name: 'Harsh Kumar',
   brandTagline: 'Software Engineer & Web Developer',
   role: 'Frontend / React Developer',
-  location: 'Pan India',
+  location: 'Ghaziabad Lal Kuan',
   email: 'harshkumaar24@gmail.com', // Add your real email address here (e.g., 'you@example.com')
   phone: '9410687559',
   emailPlaceholder: '[ADD EMAIL LATER]',
