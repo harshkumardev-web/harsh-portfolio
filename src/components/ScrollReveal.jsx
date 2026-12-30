@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-function ScrollReveal({ children, className = '', delay = 0 }) {
+function ScrollReveal({ children, className = '', delay = 0, direction = 'up' }) {
   const ref = useRef(null);
   const [visible, setVisible] = useState(false);
 
@@ -16,33 +16,37 @@ function ScrollReveal({ children, className = '', delay = 0 }) {
       return undefined;
     }
 
-    // Instantly reveal items already inside or above the viewport (prevents blank delays on fast mobile scroll)
+    // Reveal items already above or inside the current viewport immediately
     const rect = element.getBoundingClientRect();
-    if (rect.top < window.innerHeight + 80) {
+    if (rect.top < window.innerHeight * 0.94) {
       setVisible(true);
       return undefined;
     }
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight + 80) {
+        if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight * 0.94) {
           setVisible(true);
           observer.unobserve(element);
         }
       },
-      { threshold: 0, rootMargin: '0px 0px 100px 0px' }
+      { threshold: 0, rootMargin: '0px 0px -24px 0px' }
     );
 
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
 
-  const cappedDelay = Math.min(delay, 60);
+  const cappedDelay = Math.min(delay, 220);
+  const dirClass =
+    direction === 'left' || direction === 'right' || direction === 'zoom'
+      ? `reveal--${direction}`
+      : 'reveal--up';
 
   return (
     <div
       ref={ref}
-      className={`reveal ${visible ? 'reveal--visible' : ''} ${className}`.trim()}
+      className={`reveal ${dirClass} ${visible ? 'reveal--visible' : ''} ${className}`.trim()}
       style={{ '--reveal-delay': `${cappedDelay}ms` }}
     >
       {children}

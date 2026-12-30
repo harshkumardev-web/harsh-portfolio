@@ -1,230 +1,190 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import {
   ArrowRight,
-  Briefcase,
-  Check,
-  CheckCircle2,
-  Copy,
-  Mail,
+  Award,
+  BookOpen,
+  Calendar,
+  ChevronUp,
+  GraduationCap,
   MapPin,
-  Phone,
-  User,
+  School,
+  Sparkles,
 } from 'lucide-react';
-import Button from '../components/Button';
 import ScrollReveal from '../components/ScrollReveal';
-import SectionHeading from '../components/SectionHeading';
-import { ABOUT_DATA, PERSONAL_INFO } from '../data/personalData';
+import { ABOUT_DATA } from '../data/personalData';
 
-const FIELD_ICON_MAP = {
-  Name: User,
-  Location: MapPin,
-  Role: Briefcase,
-  Email: Mail,
-  Phone: Phone,
+const EDU_ICON_MAP = {
+  graduation: GraduationCap,
+  award: Award,
+  school: School,
+  book: BookOpen,
 };
 
-function IndiaFlagBadge() {
+function About() {
+  const [expandedId, setExpandedId] = useState(null);
+  const { currentEducation, educationJourney } = ABOUT_DATA;
+
+  const toggleItem = (id) => {
+    setExpandedId((prev) => (prev === id ? null : id));
+  };
+
   return (
-    <svg
-      className="india-flag"
-      viewBox="0 0 24 16"
-      width="18"
-      height="12"
-      role="img"
-      aria-label="India"
+    <section
+      id="about"
+      className="section section--alt py-8 md:py-11"
+      aria-labelledby="about-heading"
     >
-      <rect width="24" height="5.34" y="0" fill="#FF9933" />
-      <rect width="24" height="5.34" y="5.33" fill="#FFFFFF" />
-      <rect width="24" height="5.34" y="10.66" fill="#138808" />
-      <circle cx="12" cy="8" r="1.85" fill="none" stroke="#000080" strokeWidth="0.6" />
-      <circle cx="12" cy="8" r="0.45" fill="#000080" />
-    </svg>
-  );
-}
-
-async function copyTextSafe(text) {
-  if (navigator.clipboard && window.isSecureContext) {
-    await navigator.clipboard.writeText(text);
-    return;
-  }
-
-  const area = document.createElement('textarea');
-  area.value = text;
-  area.setAttribute('readonly', '');
-  area.style.position = 'fixed';
-  area.style.opacity = '0';
-  document.body.appendChild(area);
-  area.select();
-  document.execCommand('copy');
-  document.body.removeChild(area);
-}
-
-function About({ onNotify }) {
-  const [imgError, setImgError] = useState(false);
-  const [phoneCopied, setPhoneCopied] = useState(false);
-  const timerRef = useRef(null);
-
-  const showImage = Boolean(PERSONAL_INFO.profileImage) && !imgError;
-
-  useEffect(() => {
-    return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
-    };
-  }, []);
-
-  const handleCta = (event) => {
-    event.preventDefault();
-    const target = document.getElementById(ABOUT_DATA.ctaTarget);
-    if (target) target.scrollIntoView({ behavior: 'smooth' });
-  };
-
-  const handleCopyPhone = async (formattedPhone) => {
-    try {
-      await copyTextSafe(formattedPhone);
-      setPhoneCopied(true);
-      if (timerRef.current) clearTimeout(timerRef.current);
-      timerRef.current = setTimeout(() => setPhoneCopied(false), 2000);
-      onNotify?.('Phone number copied to clipboard!');
-    } catch {
-      onNotify?.('Unable to copy phone number. Please copy manually.');
-    }
-  };
-
-  return (
-    <section id="about" className="section section--alt py-10 md:py-14" aria-labelledby="about-heading">
       <div className="container">
+        {/* Main Heading */}
         <ScrollReveal>
-          <SectionHeading
-            eyebrow={ABOUT_DATA.eyebrow}
-            title={ABOUT_DATA.heading}
-          />
+          <div className="flex flex-col items-center text-center mb-5 md:mb-6">
+            <h2
+              id="about-heading"
+              className="font-display text-[clamp(1.42rem,2.2vw,1.82rem)] font-bold leading-tight tracking-[-0.025em] gradient-text"
+            >
+              {ABOUT_DATA.heading}
+            </h2>
+            <span
+              className="mt-1.5 h-[3px] w-14 rounded-full shadow-[var(--glow-soft)]"
+              style={{ background: 'var(--accent-gradient)' }}
+              aria-hidden="true"
+            />
+          </div>
         </ScrollReveal>
 
-        <div className="about-grid">
-          <ScrollReveal>
-            <div className="about-copy">
-              {ABOUT_DATA.paragraphs.map((paragraph, index) => (
-                <p key={index}>{paragraph}</p>
-              ))}
+        {/* Top Stacked Cards (Matching Reference Layout) */}
+        <div className="about-v2-stack">
+          <ScrollReveal direction="left">
+            <article className="about-v2-card glass-card">
+              <div className="about-v2-card__head">
+                <span className="about-v2-card__icon" aria-hidden="true">
+                  <Sparkles size={16} />
+                </span>
+                <h3 className="about-v2-card__title">{ABOUT_DATA.roleHeading}</h3>
+              </div>
+              <p className="about-v2-card__text">{ABOUT_DATA.summary}</p>
+            </article>
+          </ScrollReveal>
 
-              <div className="about-highlights">
-                {ABOUT_DATA.highlights.map((item) => (
-                  <div key={item} className="about-highlight">
-                    <CheckCircle2
-                      size={17}
-                      className="about-highlight__icon"
-                      aria-hidden="true"
-                    />
-                    <span>{item}</span>
-                  </div>
-                ))}
+          <ScrollReveal direction="right" delay={90}>
+            <article className="about-v2-card glass-card">
+              <div className="about-v2-card__head">
+                <span className="about-v2-card__icon" aria-hidden="true">
+                  <GraduationCap size={17} />
+                </span>
+                <h3 className="about-v2-card__title">Education</h3>
               </div>
 
-              <Button
-                variant="primary"
-                href={`#${ABOUT_DATA.ctaTarget}`}
-                className="about-cta"
-                iconRight={<ArrowRight size={17} />}
-                iconRightClass="btn__icon--arrow"
-                onClick={handleCta}
+              <div className="about-v2-edu-highlight">
+                <span className="about-v2-edu-dot" aria-hidden="true" />
+                <div className="about-v2-edu-content">
+                  <span className="about-v2-pill">{currentEducation.badge}</span>
+                  <h4 className="about-v2-edu-degree">{currentEducation.degree}</h4>
+                  <p className="about-v2-edu-inst">{currentEducation.institution}</p>
+                  <p className="about-v2-edu-meta">
+                    <span>{currentEducation.period}</span>
+                    <span aria-hidden="true">•</span>
+                    <span>{currentEducation.detail}</span>
+                  </p>
+                </div>
+              </div>
+            </article>
+          </ScrollReveal>
+        </div>
+
+        {/* Education Journey Sub-Heading */}
+        <ScrollReveal direction="zoom" delay={40}>
+          <div className="flex flex-col items-center text-center mt-8 mb-5 md:mt-10 md:mb-7">
+            <h3 className="font-display text-[clamp(1.26rem,2vw,1.62rem)] font-bold leading-tight tracking-[-0.02em] gradient-text">
+              {ABOUT_DATA.journeyTitle}
+            </h3>
+            <span
+              className="mt-1.5 h-[3px] w-12 rounded-full shadow-[var(--glow-soft)]"
+              style={{ background: 'var(--accent-gradient)' }}
+              aria-hidden="true"
+            />
+          </div>
+        </ScrollReveal>
+
+        {/* Alternating Center Vertical Timeline (Single-Rail on Mobile) */}
+        <div className="edu-timeline" role="list" aria-label="Education journey timeline">
+          <div className="edu-timeline__line" aria-hidden="true" />
+
+          {educationJourney.map((item, index) => {
+            const Icon = EDU_ICON_MAP[item.iconKey] || GraduationCap;
+            const sideClass = index % 2 === 0 ? 'edu-timeline__item--right' : 'edu-timeline__item--left';
+            const isExpanded = expandedId === item.id;
+
+            return (
+              <div
+                key={item.id}
+                role="listitem"
+                className={`edu-timeline__item ${sideClass}`}
               >
-                {ABOUT_DATA.ctaLabel}
-              </Button>
-            </div>
-          </ScrollReveal>
+                <span
+                  className={`edu-timeline__node ${isExpanded ? 'edu-timeline__node--active' : ''}`}
+                  aria-hidden="true"
+                />
 
-          <ScrollReveal delay={40}>
-            <aside className="profile-info-card glass-card" aria-label="Profile information">
-              <div className="profile-info-card__header">
-                <div className="profile-info-card__avatar">
-                  {showImage ? (
-                    <img
-                      src={PERSONAL_INFO.profileImage}
-                      alt={PERSONAL_INFO.profileImageAlt}
-                      width="72"
-                      height="72"
-                      loading="lazy"
-                      decoding="async"
-                      onError={() => setImgError(true)}
-                    />
-                  ) : (
-                    <span>{PERSONAL_INFO.brandInitials}</span>
-                  )}
-                </div>
-                <div className="profile-info-card__identity">
-                  <span className="profile-status-pill">
-                    <span className="profile-status-pill__dot" aria-hidden="true" />
-                    <span>Available for Work</span>
-                  </span>
-                  <h3 id="about-heading" className="profile-info-card__name">
-                    {PERSONAL_INFO.name}
-                  </h3>
-                  <p className="profile-info-card__role">{PERSONAL_INFO.role}</p>
-                </div>
-              </div>
-
-              <dl className="profile-info-card__list">
-                {ABOUT_DATA.profileCardFields.map((field) => {
-                  const Icon = FIELD_ICON_MAP[field.label] || User;
-                  const isPhone = field.label === 'Phone';
-                  const digits = isPhone ? String(field.value).replace(/\D/g, '') : '';
-                  const phoneDisplay = isPhone
-                    ? digits.startsWith('91') && digits.length === 12
-                      ? `+91 ${digits.slice(2)}`
-                      : `+91 ${digits}`
-                    : '';
-                  const telDigits = isPhone
-                    ? digits.startsWith('91') && digits.length === 12
-                      ? `+${digits}`
-                      : `+91${digits}`
-                    : '';
-
-                  return (
-                    <div key={field.label} className="profile-info-card__row">
-                      <dt className="profile-info-card__key-wrap">
-                        <span className="profile-info-card__icon" aria-hidden="true">
-                          <Icon size={14} />
-                        </span>
-                        <span className="profile-info-card__key">{field.label}</span>
-                      </dt>
-
-                      <dd
-                        className={`profile-info-card__val ${
-                          field.isPlaceholder ? 'profile-info-card__val--placeholder' : ''
-                        }`}
-                      >
-                        {isPhone ? (
-                          <span className="profile-phone-wrap">
-                            <a
-                              href={`tel:${telDigits}`}
-                              className="profile-phone-link"
-                              aria-label={`Call ${phoneDisplay}`}
-                            >
-                              <IndiaFlagBadge />
-                              <span>{phoneDisplay}</span>
-                            </a>
-                            <button
-                              type="button"
-                              className={`profile-copy-btn ${
-                                phoneCopied ? 'profile-copy-btn--copied' : ''
-                              }`}
-                              onClick={() => handleCopyPhone(phoneDisplay)}
-                              aria-label={phoneCopied ? 'Phone number copied' : 'Copy phone number'}
-                              title={phoneCopied ? 'Copied!' : 'Copy phone number'}
-                            >
-                              {phoneCopied ? <Check size={13} /> : <Copy size={13} />}
-                            </button>
-                          </span>
-                        ) : (
-                          field.value
-                        )}
-                      </dd>
+                <ScrollReveal
+                  direction={index % 2 === 0 ? 'right' : 'left'}
+                  delay={(index % 4) * 65}
+                  className="edu-timeline__reveal"
+                >
+                  <button
+                    type="button"
+                    className={`edu-card glass-card ${isExpanded ? 'edu-card--expanded' : ''}`}
+                    onClick={() => toggleItem(item.id)}
+                    aria-expanded={isExpanded}
+                    aria-controls={`edu-detail-${item.id}`}
+                  >
+                    <div className="edu-card__head">
+                      <span className="edu-card__icon" aria-hidden="true">
+                        <Icon size={16} />
+                      </span>
+                      <div className="edu-card__titles">
+                        <h4 className="edu-card__title">{item.degree}</h4>
+                        <p className="edu-card__inst">{item.institution}</p>
+                      </div>
                     </div>
-                  );
-                })}
-              </dl>
-            </aside>
-          </ScrollReveal>
+
+                    <div className="edu-card__meta">
+                      <span className="edu-card__meta-item">
+                        <Calendar size={11} aria-hidden="true" />
+                        <span>{item.period}</span>
+                      </span>
+                      <span className="edu-card__status">{item.status}</span>
+                    </div>
+
+                    <p className="edu-card__summary">{item.summary}</p>
+
+                    {isExpanded && (
+                      <div id={`edu-detail-${item.id}`} className="edu-card__details">
+                        <div className="edu-card__detail-row">
+                          <MapPin size={12} aria-hidden="true" />
+                          <span>{item.fullInstitution}</span>
+                        </div>
+                        <ul className="edu-card__list">
+                          {item.highlights.map((hl) => (
+                            <li key={hl}>{hl}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    <span className="edu-card__cue">
+                      <span>{isExpanded ? 'Hide Details' : 'Click to view details'}</span>
+                      {isExpanded ? (
+                        <ChevronUp size={12} aria-hidden="true" />
+                      ) : (
+                        <ArrowRight size={12} aria-hidden="true" />
+                      )}
+                    </span>
+                  </button>
+                </ScrollReveal>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>

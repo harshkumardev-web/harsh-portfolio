@@ -1,70 +1,25 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import {
-  Atom,
-  Building2,
-  ChevronDown,
-  Factory,
-  Globe,
-  Layers,
-  Layout,
-  LayoutDashboard,
-  LayoutGrid,
-  Menu,
-  MessageSquare,
-  Palette,
-  RefreshCw,
-  Rocket,
-  ShoppingBag,
-  Smartphone,
-  TrendingUp,
-  Warehouse,
-  Wrench,
-  X,
-} from 'lucide-react';
+import { Menu, MessageSquare, X } from 'lucide-react';
 import BrandLogo from './BrandLogo';
 import Button from './Button';
 import ThemeToggle from './ThemeToggle';
 import { NAV_LINKS, PERSONAL_INFO } from '../data/personalData';
-import { CORE_SERVICES } from '../data/servicesData';
-
-const SERVICE_ICON_MAP = {
-  layout: Layout,
-  atom: Atom,
-  smartphone: Smartphone,
-  globe: Globe,
-  wrench: Wrench,
-  factory: Factory,
-  trending: TrendingUp,
-  warehouse: Warehouse,
-  building: Building2,
-  layers: Layers,
-  shoppingBag: ShoppingBag,
-  refresh: RefreshCw,
-  rocket: Rocket,
-  dashboard: LayoutDashboard,
-  palette: Palette,
-};
 
 const ROUTE_FOR_SECTION = {
   projects: '/projects',
-  services: '/services',
   contact: '/contact',
 };
 
-function Navbar({ theme, onToggleTheme, onSelectService }) {
+function Navbar({ theme, onToggleTheme }) {
   const location = useLocation();
   const navigate = useNavigate();
   const isHome = location.pathname === '/';
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeId, setActiveId] = useState('home');
-  const [servicesOpen, setServicesOpen] = useState(false);
-  const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
   const [pillStyle, setPillStyle] = useState({ left: 0, width: 0, opacity: 0 });
 
-  const dropdownRef = useRef(null);
-  const closeTimerRef = useRef(null);
   const navLinksRef = useRef(null);
   const itemRefs = useRef({});
 
@@ -78,7 +33,7 @@ function Navbar({ theme, onToggleTheme, onSelectService }) {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Deterministic scroll-spy on "/" and route sync on dedicated pages (/projects, /services, /contact)
+  // Deterministic scroll-spy on "/" and route sync on dedicated pages (/projects, /contact)
   useEffect(() => {
     if (!isHome) {
       const routeId = location.pathname.replace(/^\//, '');
@@ -165,30 +120,6 @@ function Navbar({ theme, onToggleTheme, onSelectService }) {
     return () => document.body.classList.remove('scroll-locked');
   }, [menuOpen]);
 
-  // Close desktop Services dropdown on outside click or Escape
-  useEffect(() => {
-    if (!servicesOpen) return undefined;
-
-    const handlePointerDown = (event) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
-        setServicesOpen(false);
-      }
-    };
-
-    const handleKeyDown = (event) => {
-      if (event.key === 'Escape') {
-        setServicesOpen(false);
-      }
-    };
-
-    document.addEventListener('mousedown', handlePointerDown);
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handlePointerDown);
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [servicesOpen]);
-
   useEffect(() => {
     if (!menuOpen) return undefined;
 
@@ -208,16 +139,9 @@ function Navbar({ theme, onToggleTheme, onSelectService }) {
     };
   }, [menuOpen]);
 
-  useEffect(() => {
-    return () => {
-      if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
-    };
-  }, []);
-
   const handleNavClick = (event, id) => {
     event.preventDefault();
     setMenuOpen(false);
-    setServicesOpen(false);
 
     if (isHome) {
       const target = document.getElementById(id);
@@ -245,39 +169,6 @@ function Navbar({ theme, onToggleTheme, onSelectService }) {
     setActiveId(id);
   };
 
-  const handleServiceSelect = (event, serviceId) => {
-    event.preventDefault();
-    setServicesOpen(false);
-    setMenuOpen(false);
-    setMobileServicesOpen(false);
-    setActiveId('services');
-
-    if (isHome || location.pathname === '/services') {
-      const section = document.getElementById('services');
-      if (section) {
-        section.scrollIntoView({ behavior: 'smooth' });
-      }
-    } else {
-      navigate('/services');
-    }
-
-    if (serviceId && onSelectService) {
-      onSelectService(serviceId);
-    }
-  };
-
-  const handleMouseEnter = () => {
-    if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
-    setServicesOpen(true);
-  };
-
-  const handleMouseLeave = () => {
-    if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
-    closeTimerRef.current = setTimeout(() => {
-      setServicesOpen(false);
-    }, 150);
-  };
-
   return (
     <>
       <header className={`navbar ${scrolled ? 'navbar--scrolled' : ''}`}>
@@ -301,123 +192,20 @@ function Navbar({ theme, onToggleTheme, onSelectService }) {
                 opacity: pillStyle.opacity,
               }}
             />
-            {NAV_LINKS.map((link) => {
-              if (link.hasDropdown) {
-                const isActive = activeId === link.id || servicesOpen;
-                return (
-                  <div
-                    key={link.id}
-                    ref={dropdownRef}
-                    className="nav-dropdown"
-                    onMouseEnter={handleMouseEnter}
-                    onMouseLeave={handleMouseLeave}
-                  >
-                    <button
-                      ref={(el) => {
-                        if (el) itemRefs.current[link.id] = el;
-                      }}
-                      type="button"
-                      className={`navbar__link navbar__link--dropdown ${
-                        isActive ? 'navbar__link--active' : ''
-                      }`}
-                      aria-expanded={servicesOpen}
-                      aria-haspopup="menu"
-                      aria-controls="services-desktop-dropdown"
-                      onClick={() => setServicesOpen((prev) => !prev)}
-                      onKeyDown={(event) => {
-                        if (event.key === 'ArrowDown') {
-                          event.preventDefault();
-                          setServicesOpen(true);
-                        }
-                      }}
-                    >
-                      <span>{link.label}</span>
-                      <ChevronDown
-                        size={13}
-                        className={`nav-dropdown__chevron ${
-                          servicesOpen ? 'nav-dropdown__chevron--open' : ''
-                        }`}
-                        aria-hidden="true"
-                      />
-                    </button>
-
-                    <div
-                      id="services-desktop-dropdown"
-                      role="menu"
-                      aria-label="Services menu"
-                      className={`nav-dropdown__panel ${
-                        servicesOpen ? 'nav-dropdown__panel--open' : ''
-                      }`}
-                    >
-                      <a
-                        href="#services"
-                        role="menuitem"
-                        className="nav-dropdown__overview"
-                        tabIndex={servicesOpen ? 0 : -1}
-                        onClick={(event) => handleServiceSelect(event, null)}
-                      >
-                        <span className="nav-dropdown__overview-icon" aria-hidden="true">
-                          <LayoutGrid size={15} />
-                        </span>
-                        <span className="nav-dropdown__overview-copy">
-                          <span className="nav-dropdown__overview-title">
-                            All Services Overview
-                          </span>
-                          <span className="nav-dropdown__overview-sub">
-                            Frontend, React &amp; custom ERP / CRM solutions
-                          </span>
-                        </span>
-                      </a>
-
-                      <div className="nav-dropdown__divider" role="separator" />
-
-                      <div className="nav-dropdown__grid">
-                        {CORE_SERVICES.map((service) => {
-                          const Icon = SERVICE_ICON_MAP[service.iconKey] || Layout;
-                          return (
-                            <a
-                              key={service.id}
-                              href="#services"
-                              role="menuitem"
-                              className="nav-dropdown__item"
-                              tabIndex={servicesOpen ? 0 : -1}
-                              onClick={(event) => handleServiceSelect(event, service.id)}
-                            >
-                              <span className="nav-dropdown__item-icon" aria-hidden="true">
-                                <Icon size={15} />
-                              </span>
-                              <span className="nav-dropdown__item-text">
-                                <span className="nav-dropdown__item-title">
-                                  {service.title}
-                                </span>
-                                {service.badge && (
-                                  <span className="nav-dropdown__pill">{service.badge}</span>
-                                )}
-                              </span>
-                            </a>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  </div>
-                );
-              }
-
-              return (
-                <a
-                  key={link.id}
-                  ref={(el) => {
-                    if (el) itemRefs.current[link.id] = el;
-                  }}
-                  href={link.href}
-                  className={`navbar__link ${activeId === link.id ? 'navbar__link--active' : ''}`}
-                  aria-current={activeId === link.id ? 'page' : undefined}
-                  onClick={(event) => handleNavClick(event, link.id)}
-                >
-                  {link.label}
-                </a>
-              );
-            })}
+            {NAV_LINKS.map((link) => (
+              <a
+                key={link.id}
+                ref={(el) => {
+                  if (el) itemRefs.current[link.id] = el;
+                }}
+                href={link.href}
+                className={`navbar__link ${activeId === link.id ? 'navbar__link--active' : ''}`}
+                aria-current={activeId === link.id ? 'page' : undefined}
+                onClick={(event) => handleNavClick(event, link.id)}
+              >
+                {link.label}
+              </a>
+            ))}
           </nav>
 
           <div className="navbar__actions">
@@ -473,86 +261,19 @@ function Navbar({ theme, onToggleTheme, onSelectService }) {
         </div>
 
         <nav className="mobile-drawer__links" aria-label="Mobile menu links">
-          {NAV_LINKS.map((link) => {
-            if (link.hasDropdown) {
-              return (
-                <div key={link.id} className="mobile-accordion">
-                  <button
-                    type="button"
-                    className={`mobile-drawer__link mobile-accordion__trigger ${
-                      activeId === link.id ? 'mobile-drawer__link--active' : ''
-                    }`}
-                    aria-expanded={mobileServicesOpen}
-                    aria-controls="mobile-services-submenu"
-                    tabIndex={menuOpen ? 0 : -1}
-                    onClick={() => setMobileServicesOpen((prev) => !prev)}
-                  >
-                    <span>{link.label}</span>
-                    <ChevronDown
-                      size={16}
-                      className={`nav-dropdown__chevron ${
-                        mobileServicesOpen ? 'nav-dropdown__chevron--open' : ''
-                      }`}
-                      aria-hidden="true"
-                    />
-                  </button>
-
-                  <div
-                    id="mobile-services-submenu"
-                    className={`mobile-accordion__panel ${
-                      mobileServicesOpen ? 'mobile-accordion__panel--open' : ''
-                    }`}
-                    aria-hidden={!mobileServicesOpen}
-                  >
-                    <div className="mobile-accordion__inner">
-                      <a
-                        href="#services"
-                        className="mobile-accordion__item mobile-accordion__item--overview"
-                        tabIndex={menuOpen && mobileServicesOpen ? 0 : -1}
-                        onClick={(event) => handleServiceSelect(event, null)}
-                      >
-                        <LayoutGrid size={14} aria-hidden="true" />
-                        <span>All Services Overview</span>
-                      </a>
-
-                      {CORE_SERVICES.map((service) => {
-                        const Icon = SERVICE_ICON_MAP[service.iconKey] || Layout;
-                        return (
-                          <a
-                            key={service.id}
-                            href="#services"
-                            className="mobile-accordion__item"
-                            tabIndex={menuOpen && mobileServicesOpen ? 0 : -1}
-                            onClick={(event) => handleServiceSelect(event, service.id)}
-                          >
-                            <Icon size={14} aria-hidden="true" />
-                            <span>{service.title}</span>
-                            {service.badge && (
-                              <span className="nav-dropdown__pill">{service.badge}</span>
-                            )}
-                          </a>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-              );
-            }
-
-            return (
-              <a
-                key={link.id}
-                href={link.href}
-                className={`mobile-drawer__link ${
-                  activeId === link.id ? 'mobile-drawer__link--active' : ''
-                }`}
-                tabIndex={menuOpen ? 0 : -1}
-                onClick={(event) => handleNavClick(event, link.id)}
-              >
-                <span>{link.label}</span>
-              </a>
-            );
-          })}
+          {NAV_LINKS.map((link) => (
+            <a
+              key={link.id}
+              href={link.href}
+              className={`mobile-drawer__link ${
+                activeId === link.id ? 'mobile-drawer__link--active' : ''
+              }`}
+              tabIndex={menuOpen ? 0 : -1}
+              onClick={(event) => handleNavClick(event, link.id)}
+            >
+              <span>{link.label}</span>
+            </a>
+          ))}
         </nav>
 
         <div className="mobile-drawer__footer">

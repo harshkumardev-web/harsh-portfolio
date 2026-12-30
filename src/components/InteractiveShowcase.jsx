@@ -23,12 +23,12 @@ import {
   Zap,
 } from 'lucide-react';
 
-const AUTO_CYCLE_MS = 6000;
+const AUTO_CYCLE_MS = 3600;
 
 const DEVICE_MODES = [
-  { id: 'desktop', label: 'Desktop', width: '780px', icon: Monitor },
-  { id: 'tablet', label: 'Tablet', width: '580px', icon: Tablet },
-  { id: 'mobile', label: 'Mobile', width: '320px', icon: Smartphone },
+  { id: 'desktop', label: 'Desktop', width: '640px', icon: Monitor },
+  { id: 'tablet', label: 'Tablet', width: '480px', icon: Tablet },
+  { id: 'mobile', label: 'Mobile', width: '300px', icon: Smartphone },
 ];
 
 const SLIDE_VARIANTS = {
@@ -124,35 +124,14 @@ function InteractiveShowcase({ projects, onNotify }) {
       ([entry]) => {
         setIsInView(entry.isIntersecting);
       },
-      { threshold: 0.15 }
+      { threshold: 0.05 }
     );
 
     observer.observe(wrapper);
     return () => observer.disconnect();
   }, []);
 
-  // Keep active thumbnail visible using horizontal-only container scroll (never scrolls window vertically)
-  useEffect(() => {
-    if (!isInView) return;
-    const row = thumbRowRef.current;
-    if (!row || row.scrollWidth <= row.clientWidth) return;
-
-    const activeBtn = row.querySelector(`[data-thumb-idx="${activeIndex}"]`);
-    if (!activeBtn) return;
-
-    const rowRect = row.getBoundingClientRect();
-    const btnRect = activeBtn.getBoundingClientRect();
-    const btnLeft = btnRect.left - rowRect.left + row.scrollLeft;
-    const btnRight = btnLeft + btnRect.width;
-    const viewLeft = row.scrollLeft;
-    const viewRight = viewLeft + row.clientWidth;
-
-    if (btnLeft < viewLeft) {
-      row.scrollTo({ left: Math.max(0, btnLeft - 8), behavior: 'smooth' });
-    } else if (btnRight > viewRight) {
-      row.scrollTo({ left: btnRight - row.clientWidth + 8, behavior: 'smooth' });
-    }
-  }, [activeIndex, isInView]);
+  // Auto-scrolling thumbnail marquee runs seamlessly without scrolling the page vertically
 
   // Lightbox Escape / keyboard lock
   useEffect(() => {
@@ -485,65 +464,74 @@ function InteractiveShowcase({ projects, onNotify }) {
 
         <div
           ref={thumbRowRef}
-          className="showcase-thumbs"
-          role="tablist"
-          aria-label="Client project thumbnails"
+          className={`showcase-marquee ${isPaused ? 'showcase-marquee--paused' : ''}`}
+          role="region"
+          aria-label="Scrolling client project previews"
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
+          onFocusCapture={() => setIsHovered(true)}
+          onBlurCapture={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) {
+              setIsHovered(false);
+            }
+          }}
         >
-          {projects.map((project, idx) => {
-            const isActive = idx === activeIndex;
-            const thumbOk = Boolean(project.image) && !imgErrors[project.id];
-            return (
-              <button
-                key={project.id}
-                type="button"
-                role="tab"
-                data-thumb-idx={idx}
-                aria-selected={isActive}
-                className={`showcase-thumb ${isActive ? 'showcase-thumb--active' : ''}`}
-                onClick={() => goToIndex(idx)}
+          <div className="showcase-marquee__track">
+            {[0, 1].map((copyIdx) => (
+              <div
+                key={copyIdx}
+                className="showcase-marquee__group"
+                aria-hidden={copyIdx === 1}
               >
-                <div className="showcase-thumb__media">
-                  {thumbOk ? (
-                    <img
-                      src={project.image}
-                      alt={project.shortTitle || project.title}
-                      loading="lazy"
-                      decoding="async"
-                      className="showcase-thumb__img"
-                    />
-                  ) : (
-                    <div className="showcase-thumb__fallback">
-                      <Globe size={18} />
-                    </div>
-                  )}
-                  {project.badge && (
-                    <span className="showcase-thumb__badge">{project.badge}</span>
-                  )}
-                </div>
+                {projects.map((project, idx) => {
+                  const isActive = idx === activeIndex;
+                  const thumbOk = Boolean(project.image) && !imgErrors[project.id];
+                  return (
+                    <button
+                      key={`${copyIdx}-${project.id}`}
+                      type="button"
+                      tabIndex={copyIdx === 1 ? -1 : 0}
+                      data-thumb-idx={idx}
+                      aria-pressed={isActive}
+                      className={`showcase-thumb showcase-marquee__card ${
+                        isActive ? 'showcase-thumb--active' : ''
+                      }`}
+                      style={{ '--thumb-accent': project.accent || '#a855f7' }}
+                      onClick={() => goToIndex(idx)}
+                    >
+                      <div className="showcase-thumb__media">
+                        {thumbOk ? (
+                          <img
+                            src={project.image}
+                            alt={project.shortTitle || project.title}
+                            loading="lazy"
+                            decoding="async"
+                            className="showcase-thumb__img"
+                          />
+                        ) : (
+                          <div className="showcase-thumb__fallback">
+                            <Globe size={16} />
+                          </div>
+                        )}
+                        {project.badge && (
+                          <span className="showcase-thumb__badge">{project.badge}</span>
+                        )}
+                      </div>
 
-                <div className="showcase-thumb__body">
-                  <span className="showcase-thumb__title">
-                    {project.shortTitle || project.title}
-                  </span>
-                  {project.subtitle && (
-                    <span className="showcase-thumb__sub">{project.subtitle}</span>
-                  )}
-                </div>
-
-                {isActive && !isPaused && total > 1 && (
-                  <motion.span
-                    key={`progress-${activeIndex}`}
-                    className="showcase-thumb__progress"
-                    initial={{ scaleX: 0 }}
-                    animate={{ scaleX: 1 }}
-                    transition={{ duration: AUTO_CYCLE_MS / 1000, ease: 'linear' }}
-                  />
-                )}
-              </button>
-            );
-          })}
+                      <div className="showcase-thumb__body">
+                        <span className="showcase-thumb__title">
+                          {project.shortTitle || project.title}
+                        </span>
+                        {project.subtitle && (
+                          <span className="showcase-thumb__sub">{project.subtitle}</span>
+                        )}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
         </div>
 
         {/* Full-Screen Screenshot Lightbox */}

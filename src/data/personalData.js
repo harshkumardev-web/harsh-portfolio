@@ -7,11 +7,11 @@ export const PERSONAL_INFO = {
   name: 'Harsh Kumar',
   brandTagline: 'Software Engineer & Web Developer',
   role: 'Frontend / React Developer',
-  location: 'Ghaziabad, India',
+  location: 'Pan India',
   email: 'harshkumaar24@gmail.com', // Add your real email address here (e.g., 'you@example.com')
   phone: '9410687559',
   emailPlaceholder: '[ADD EMAIL LATER]',
-  availabilityText: 'Open to Frontend & Freelance Projects',
+  availabilityText: 'Open to Frontend and React Developer',
   profileImage: '/images/profile/photo.webp', // Example: '/images/profile/harsh-kumar.jpg'
   profileImageAlt: 'Harsh Kumar — Frontend / React Developer',
   resumePath: '/resume/Harsh_Kumar_CV.pdf', // Example: '/resume/Harsh-Kumar-CV.pdf'
@@ -40,11 +40,9 @@ export const NAV_LINKS = [
   { id: 'home', label: 'Home', href: '#home' },
   { id: 'about', label: 'About', href: '#about' },
   { id: 'skills', label: 'Skills', href: '#skills' },
-  { id: 'services', label: 'Services', href: '#services', hasDropdown: true },
   { id: 'projects', label: 'Projects', href: '#projects' },
   { id: 'certificates', label: 'Certificates', href: '#certificates' },
   { id: 'experience', label: 'Experience', href: '#experience' },
-  { id: 'freelance', label: 'Freelance', href: '#freelance' },
   { id: 'contact', label: 'Contact', href: '#contact' },
 ];
 
@@ -116,6 +114,67 @@ export const HERO_DATA = {
 export const ABOUT_DATA = {
   eyebrow: 'Get To Know Me',
   heading: 'About Me',
+  roleHeading: 'Frontend / React Developer',
+  summary:
+    'Frontend Developer with 1 year of hands-on experience building responsive websites, React.js applications, PHP/WordPress platforms, and ERP/CRM/IMS business interfaces. Focused on clean architecture, smooth performance, and real-world usability.',
+  currentEducation: {
+    badge: '1st Year · Pursuing',
+    degree: 'Master of Computer Applications (MCA)',
+    institution: 'JMS-IT College, Ghaziabad, Uttar Pradesh',
+    period: '2026 – Present',
+    detail: 'Semester 1 — Currently pursuing',
+  },
+  journeyTitle: 'Education Journey',
+  educationJourney: [
+    {
+      id: 'edu-mca',
+      degree: 'Master of Computer Applications (MCA)',
+      shortTitle: 'MCA (Pursuing)',
+      institution: 'JMS-IT College, Ghaziabad',
+      fullInstitution: 'JMS-IT College, Ghaziabad, Uttar Pradesh',
+      period: '2026 – Present',
+      status: '1st Year · Sem 1',
+      iconKey: 'graduation',
+      summary: 'Currently pursuing MCA (First Year), deepening software engineering and modern web development skills.',
+      highlights: ['Postgraduate program in Computer Applications', 'Currently in 1st Year, Semester 1'],
+    },
+    {
+      id: 'edu-bca',
+      degree: 'Bachelor of Computer Applications (BCA)',
+      shortTitle: 'BCA (Completed)',
+      institution: 'JMS-IT College, Ghaziabad',
+      fullInstitution: 'JMS-IT College, Ghaziabad, Uttar Pradesh',
+      period: '2023 – 2026',
+      status: 'Completed',
+      iconKey: 'award',
+      summary: 'Completed undergraduate degree focused on frontend development, React.js, PHP, databases, and web projects.',
+      highlights: ['3-year undergraduate degree completed', 'Built portfolio, IMS, FMS & web applications'],
+    },
+    {
+      id: 'edu-12th',
+      degree: 'Senior Secondary (12th)',
+      shortTitle: 'Senior Secondary (12th)',
+      institution: 'Uma Dev International Inter College',
+      fullInstitution: 'Uma Dev International Inter College, Uttar Pradesh',
+      period: '2023',
+      status: 'Class XII',
+      iconKey: 'school',
+      summary: 'Completed Senior Secondary (Class XII) education in Uttar Pradesh.',
+      highlights: ['Completed Class XII in 2023', 'Strong academic foundation leading into BCA'],
+    },
+    {
+      id: 'edu-10th',
+      degree: 'High School (10th)',
+      shortTitle: 'High School (10th)',
+      institution: 'S.S.N.J High School',
+      fullInstitution: 'S.S.N.J High School, Uttar Pradesh',
+      period: '2021',
+      status: 'Class X',
+      iconKey: 'book',
+      summary: 'Completed High School (Class X) foundational education in Uttar Pradesh.',
+      highlights: ['Completed Class X in 2021', 'Core secondary schooling milestone'],
+    },
+  ],
   paragraphs: [
     "I'm Harsh Kumar, a passionate Frontend / React Developer who loves building modern, responsive and user-friendly websites.",
     'I enjoy transforming creative ideas into functional digital experiences with clean, readable interfaces focused on real users and business workflows.',
@@ -140,23 +199,20 @@ export const ABOUT_DATA = {
 
 export const CONTACT_CONFIG = {
   eyebrow: 'Contact',
-  heading: "Let's Work Together",
+  heading: "Let's Connect",
   subtitle:
-    'Have a project, role, or freelance website idea in mind? Send a message using the form below.',
+    'Open to full-time roles, internships, collaborations, and developer opportunities.',
   // Same-origin Vercel Serverless Function endpoint
   formEndpoint: '/api/contact',
 };
 
 export const CONTACT_SERVICES = [
+  'Full-Time Job Opportunity',
+  'Internship / Trainee Role',
+  'Frontend / React Project',
   'Website Development',
-  'Frontend Development',
-  'React.js Development',
-  'UI/UX Design',
-  'Business Website',
-  'E-commerce Website',
-  'ERP / CRM / IMS Development',
-  'Website Redesign',
-  'Other Services',
+  'Collaboration',
+  'General Enquiry',
 ];
 
 export const CONTACT_BUDGETS = [

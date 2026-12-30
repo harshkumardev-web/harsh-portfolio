@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Cpu, MonitorSmartphone, Sparkles } from 'lucide-react';
 import {
   FaCss3Alt,
@@ -9,10 +8,18 @@ import {
   FaReact,
   FaWordpress,
 } from 'react-icons/fa6';
-import { SiNetlify, SiTailwindcss, SiVercel } from 'react-icons/si';
+import {
+  SiExpress,
+  SiGoogleappsscript,
+  SiMongodb,
+  SiNetlify,
+  SiPhp,
+  SiSupabase,
+  SiTailwindcss,
+  SiVercel,
+} from 'react-icons/si';
 import ScrollReveal from '../components/ScrollReveal';
-import SectionHeading from '../components/SectionHeading';
-import { SKILL_CATEGORIES, SKILLS_DATA } from '../data/skillsData';
+import { SKILL_GROUPS } from '../data/skillsData';
 
 const SKILL_ICON_MAP = {
   html5: FaHtml5,
@@ -20,76 +27,126 @@ const SKILL_ICON_MAP = {
   javascript: FaJs,
   react: FaReact,
   tailwind: SiTailwindcss,
+  responsive: MonitorSmartphone,
+  express: SiExpress,
+  supabase: SiSupabase,
+  php: SiPhp,
+  mongodb: SiMongodb,
+  wordpress: FaWordpress,
+  appsscript: SiGoogleappsscript,
   git: FaGitAlt,
   github: FaGithub,
-  antigravity: Cpu,
   vercel: SiVercel,
   netlify: SiNetlify,
-  wordpress: FaWordpress,
-  responsive: MonitorSmartphone,
+  antigravity: Cpu,
   ai: Sparkles,
 };
 
 function Skills() {
-  const [selectedCategory, setSelectedCategory] = useState('All');
-
-  const filteredSkills =
-    selectedCategory === 'All'
-      ? SKILLS_DATA
-      : SKILLS_DATA.filter((skill) => skill.category === selectedCategory);
+  const orderedSkills = SKILL_GROUPS.flatMap((group) => group.items);
 
   return (
-    <section id="skills" className="section py-10 md:py-14" aria-label="Skills and technologies">
+    <section id="skills" className="section py-8 md:py-11" aria-label="Technical skills">
       <div className="container">
         <ScrollReveal>
-          <SectionHeading
-            eyebrow="Technical Stack"
-            title="Skills & Technologies"
-            subtitle="Verified technologies, tools, and deployment platforms I work with — no fabricated proficiency percentages."
-          />
+          <div className="flex flex-col items-center text-center mb-5 md:mb-6">
+            <h2 className="font-display text-[clamp(1.42rem,2.2vw,1.82rem)] font-bold leading-tight tracking-[-0.025em] gradient-text">
+              Technical Skills
+            </h2>
+            <span
+              className="mt-1.5 h-[3px] w-14 rounded-full shadow-[var(--glow-soft)]"
+              style={{ background: 'var(--accent-gradient)' }}
+              aria-hidden="true"
+            />
+          </div>
         </ScrollReveal>
 
-        <div className="filter-tabs" role="tablist" aria-label="Filter skills by category">
-          {SKILL_CATEGORIES.map((category) => (
-            <button
-              key={category}
-              type="button"
-              role="tab"
-              aria-selected={selectedCategory === category}
-              className={`filter-tab ${
-                selectedCategory === category ? 'filter-tab--active' : ''
-              }`}
-              onClick={() => setSelectedCategory(category)}
+        <div className="skills-compact-grid">
+          {SKILL_GROUPS.map((group, groupIndex) => (
+            <ScrollReveal
+              key={group.id}
+              direction={groupIndex === 0 ? 'left' : groupIndex === 1 ? 'zoom' : 'right'}
+              delay={groupIndex * 85}
             >
-              {category}
-            </button>
+              <div
+                className="skills-compact-box glass-card"
+                style={{
+                  '--box-accent': group.accent,
+                  '--box-accent-to': group.accentTo,
+                }}
+              >
+                <div className="skills-compact-box__head">
+                  <span className="skills-compact-box__dot" aria-hidden="true" />
+                  <h3 className="skills-compact-box__title">{group.title}</h3>
+                </div>
+
+                <div className="skills-compact-tiles">
+                  {group.items.map((skill) => {
+                    const Icon = SKILL_ICON_MAP[skill.iconKey] || Sparkles;
+                    return (
+                      <div
+                        key={skill.id}
+                        className="skill-mini-tile"
+                        style={{ '--tile-accent': skill.color }}
+                        tabIndex={0}
+                      >
+                        <span className="skill-mini-tile__icon" aria-hidden="true">
+                          <Icon
+                            size={20}
+                            style={
+                              skill.themeAware
+                                ? { color: 'var(--text-primary)' }
+                                : { color: skill.color }
+                            }
+                          />
+                        </span>
+                        <span className="skill-mini-tile__name">{skill.name}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </ScrollReveal>
           ))}
         </div>
 
-        <div className="skills-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {filteredSkills.map((skill, index) => {
-            const Icon = SKILL_ICON_MAP[skill.iconKey] || Sparkles;
-            return (
-              <ScrollReveal key={skill.id} delay={(index % 4) * 20}>
-                <article
-                  className="skill-card glass-card glass-card--interactive"
-                  style={{ '--skill-accent': skill.accent }}
-                >
-                  <div className="skill-card__top">
-                    <div
-                      className={`skill-card__icon skill-card__icon--${skill.id}`}
-                      aria-hidden="true"
+        {/* Seamless Single-Line Infinite Marquee: Frontend → Backend → Tools & Platforms */}
+        <div
+          className="skills-marquee"
+          aria-label="Scrolling list of technical skills"
+        >
+          <div className="skills-marquee__track">
+            {[0, 1].map((copyIdx) => (
+              <div
+                key={copyIdx}
+                className="skills-marquee__group"
+                aria-hidden={copyIdx === 1}
+              >
+                {orderedSkills.map((skill) => {
+                  const Icon = SKILL_ICON_MAP[skill.iconKey] || Sparkles;
+                  return (
+                    <span
+                      key={`${copyIdx}-${skill.id}`}
+                      className="skills-marquee__pill"
+                      style={{ '--tile-accent': skill.color }}
                     >
-                      <Icon size={20} />
-                    </div>
-                    <span className="skill-card__category">{skill.category}</span>
-                  </div>
-                  <h3 className="skill-card__name">{skill.name}</h3>
-                  <p className="skill-card__desc">{skill.description}</p>
-                </article>
-              </ScrollReveal>
-            );
-          })}
+                      <Icon
+                        size={16}
+                        aria-hidden="true"
+                        style={
+                          skill.themeAware
+                            ? { color: 'var(--text-primary)' }
+                            : { color: skill.color }
+                        }
+                        className="shrink-0"
+                      />
+                      <span>{skill.name}</span>
+                    </span>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </section>

@@ -10,7 +10,6 @@ import {
 } from 'lucide-react';
 import Button from '../components/Button';
 import ScrollReveal from '../components/ScrollReveal';
-import SectionHeading from '../components/SectionHeading';
 import { FREELANCE_PROJECTS } from '../data/projectsData';
 import { FREELANCE_SERVICES } from '../data/servicesData';
 
@@ -27,39 +26,49 @@ const FREELANCE_ICON_MAP = {
 
 function Freelance({ onHireClick, onNotify }) {
   return (
-    <section id="freelance" className="section py-10 md:py-14" aria-label="Freelance website development">
+    <section id="freelance" className="section py-8 md:py-11" aria-label="Freelance website development">
       <div className="container">
         <ScrollReveal>
-          <SectionHeading
-            eyebrow="Independent Work"
-            title="Freelance Website Development"
-            subtitle="I also work as a freelance website developer, creating modern and responsive websites for businesses and individuals."
-          />
+          <div className="flex flex-col items-center text-center mb-5 md:mb-6">
+            <span className="section-eyebrow inline-flex items-center gap-1.5 px-2.5 py-0.5 mb-2 rounded-full font-mono text-[10px] font-semibold uppercase tracking-[0.08em]">
+              Independent Work
+            </span>
+            <h2 className="font-display text-[clamp(1.42rem,2.2vw,1.82rem)] font-bold leading-tight tracking-[-0.025em] gradient-text">
+              Freelance Website Development
+            </h2>
+            <span
+              className="mt-1.5 h-[3px] w-14 rounded-full shadow-[var(--glow-soft)]"
+              style={{ background: 'var(--accent-gradient)' }}
+              aria-hidden="true"
+            />
+          </div>
         </ScrollReveal>
 
-        <ScrollReveal delay={30}>
-          <div className="freelance-showcase">
-            <div className="freelance-services-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <ScrollReveal delay={20}>
+          <div className="freelance-showcase freelance-showcase--compact">
+            <div className="freelance-services-grid freelance-services-compact">
               {FREELANCE_SERVICES.map((service) => {
                 const Icon = FREELANCE_ICON_MAP[service.iconKey] || Code2;
                 return (
                   <article
                     key={service.id}
-                    className="freelance-service-card glass-card glass-card--interactive"
+                    className="freelance-mini-card glass-card"
+                    style={{ '--fl-accent': service.accent || '#a855f7' }}
+                    tabIndex={0}
                   >
-                    <div className="freelance-service-card__icon" aria-hidden="true">
-                      <Icon size={20} />
-                    </div>
-                    <div>
-                      <h3 className="freelance-service-card__title">{service.title}</h3>
-                      <p className="freelance-service-card__desc">{service.description}</p>
+                    <span className="freelance-mini-card__icon" aria-hidden="true">
+                      <Icon size={16} />
+                    </span>
+                    <div className="freelance-mini-card__body">
+                      <h3 className="freelance-mini-card__title">{service.title}</h3>
+                      <p className="freelance-mini-card__desc">{service.description}</p>
                     </div>
                   </article>
                 );
               })}
             </div>
 
-            <div className="freelance-cta-banner">
+            <div className="freelance-cta-banner freelance-cta-compact">
               <div>
                 <h3 className="freelance-cta-banner__title">
                   Have a website idea? Let&apos;s build it together.
@@ -70,8 +79,9 @@ function Freelance({ onHireClick, onNotify }) {
               </div>
               <Button
                 variant="primary"
+                size="xs"
                 href="#contact"
-                iconRight={<ArrowRight size={17} />}
+                iconRight={<ArrowRight size={14} />}
                 iconRightClass="btn__icon--arrow"
                 onClick={(event) => {
                   event.preventDefault();

@@ -18,6 +18,14 @@
   --font-body: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
+  /* Unified Portfolio Type Scale */
+  --fs-section-title: clamp(1.42rem, 2.2vw, 1.82rem);
+  --fs-card-title: 0.9rem;
+  --fs-card-desc: 0.76rem;
+  --fs-meta: 0.7rem;
+  --fs-badge: 0.62rem;
+  --fs-btn: 0.74rem;
+
   /* Compact Layout & Spacing */
   --container-max: 1200px;
   --container-pad: clamp(1rem, 3vw, 1.75rem);
@@ -46,6 +54,15 @@
   --z-drawer: 130;
   --z-modal: 180;
   --z-toast: 220;
+}
+
+@media (max-width: 640px) {
+  :root {
+    --fs-card-title: 0.78rem;
+    --fs-card-desc: 0.68rem;
+    --fs-badge: 0.57rem;
+    --fs-btn: 0.66rem;
+  }
 }
 
 /* ------------------------------------------------------------

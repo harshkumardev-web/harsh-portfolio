@@ -1,5 +1,12 @@
 export const ALLOWED_SERVICES = [
+  // Portfolio inquiry options
+  'Full-Time Job Opportunity',
+  'Internship / Trainee Role',
+  'Frontend / React Project',
   'Website Development',
+  'Collaboration',
+  'General Enquiry',
+  // Legacy options kept for backwards compatibility
   'Frontend Development',
   'React.js Development',
   'UI/UX Design',
@@ -86,9 +93,9 @@ export function validateContactPayload(rawBody) {
   }
 
   if (!service) {
-    errors.service = 'Please select an interested service.';
+    errors.service = 'Please select an inquiry type.';
   } else if (!ALLOWED_SERVICES.includes(service)) {
-    errors.service = 'Selected service is not recognized.';
+    errors.service = 'Selected inquiry type is not recognized.';
   }
 
   if (company.length > 120) {

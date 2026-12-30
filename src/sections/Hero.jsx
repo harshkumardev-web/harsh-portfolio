@@ -37,21 +37,42 @@ function Hero({ onNotify, onNavigateSection }) {
     onNotify('Add your CV PDF inside public/resume/ and set resumePath in src/data/personalData.js.');
   };
 
+  const nameWords = HERO_DATA.name.split(' ');
+  let letterCursor = 0;
+
   return (
     <section id="home" className="hero" aria-label="Introduction">
       <div className="container hero__inner">
         <div className="hero__content">
-          <div className="hero__badge">
+          <div className="hero__badge hero-anim hero-anim--1">
             <span className="hero__badge-dot" aria-hidden="true" />
             <span>{PERSONAL_INFO.availabilityText}</span>
           </div>
 
           <h1 className="hero__title">
-            <span className="hero__greeting">{HERO_DATA.greeting}</span>
-            <span className="hero__name gradient-text">{HERO_DATA.name}</span>
+            <span className="hero__greeting hero-anim hero-anim--2">{HERO_DATA.greeting}</span>
+            <span className="hero__name hero-name-letters" aria-label={HERO_DATA.name}>
+              {nameWords.map((word, wordIdx) => (
+                <span key={`${word}-${wordIdx}`} className="hero-name-word" aria-hidden="true">
+                  {Array.from(word).map((char, charIdx) => {
+                    const idx = letterCursor++;
+                    return (
+                      <span
+                        key={`${wordIdx}-${charIdx}`}
+                        className="hero-name-char gradient-text"
+                        style={{ '--char-index': idx }}
+                      >
+                        {char}
+                      </span>
+                    );
+                  })}
+                  {wordIdx < nameWords.length - 1 ? '\u00A0' : ''}
+                </span>
+              ))}
+            </span>
           </h1>
 
-          <h2 className="hero__role">
+          <h2 className="hero__role hero-anim hero-anim--3">
             <span className="hero__role-marker" aria-hidden="true">
               &lt;/&gt;
             </span>
@@ -59,7 +80,7 @@ function Hero({ onNotify, onNavigateSection }) {
           </h2>
 
           {HERO_DATA.roleTags?.length > 0 && (
-            <div className="flex flex-wrap gap-1.5 mt-2.5 justify-center md:justify-start" aria-label="Specializations">
+            <div className="flex flex-wrap gap-1.5 mt-2.5 justify-center md:justify-start hero-anim hero-anim--4" aria-label="Specializations">
               {HERO_DATA.roleTags.map((tag) => (
                 <span
                   key={tag}
@@ -71,9 +92,9 @@ function Hero({ onNotify, onNavigateSection }) {
             </div>
           )}
 
-          <p className="hero__description">{HERO_DATA.description}</p>
+          <p className="hero__description hero-anim hero-anim--5">{HERO_DATA.description}</p>
 
-          <div className="hero__actions flex-wrap">
+          <div className="hero__actions flex-nowrap sm:flex-wrap hero-anim hero-anim--6">
             <Button
               variant="primary"
               size="sm"
@@ -106,7 +127,7 @@ function Hero({ onNotify, onNavigateSection }) {
             </Button>
           </div>
 
-          <div className="flex items-center gap-2 mt-4 justify-center md:justify-start" aria-label="Social media profiles">
+          <div className="flex items-center gap-2 mt-4 justify-center md:justify-start hero-anim hero-anim--7" aria-label="Social media profiles">
             {PERSONAL_INFO.socials.map((social) => {
               const Icon = SOCIAL_ICON_MAP[social.id] || FaGithub;
               return (
@@ -126,20 +147,10 @@ function Hero({ onNotify, onNavigateSection }) {
           </div>
         </div>
 
-        <DeveloperVisual />
+        <div className="hero-anim hero-anim--visual">
+          <DeveloperVisual />
+        </div>
       </div>
-
-      <a
-        href="#about"
-        className="hero__scroll-cue"
-        onClick={(event) => handleSectionJump(event, 'about')}
-        aria-label="Scroll to about section"
-      >
-        <span className="hero__mouse" aria-hidden="true">
-          <span className="hero__mouse-wheel" />
-        </span>
-        <span>Scroll</span>
-      </a>
     </section>
   );
 }

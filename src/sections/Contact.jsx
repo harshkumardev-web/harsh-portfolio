@@ -15,12 +15,8 @@ import { FaGithub, FaInstagram, FaLinkedinIn, FaWhatsapp } from 'react-icons/fa6
 import Button from '../components/Button';
 import EnquirySuccessOverlay from '../components/EnquirySuccessOverlay';
 import ScrollReveal from '../components/ScrollReveal';
-import SectionHeading from '../components/SectionHeading';
 import {
-  CONTACT_BUDGETS,
   CONTACT_CONFIG,
-  CONTACT_SERVICES,
-  CONTACT_TIMELINES,
   PERSONAL_INFO,
 } from '../data/personalData';
 
@@ -78,29 +74,25 @@ function buildClientWhatsAppUrl(rawPhoneDigits, formValues, leadId = '') {
     formValues.fullName?.trim() ? `Name: ${formValues.fullName.trim()}` : '',
     formValues.phone?.trim() ? `Phone: ${formValues.phone.trim()}` : '',
     formValues.email?.trim() ? `Email: ${formValues.email.trim()}` : '',
-    formValues.company?.trim() ? `Company: ${formValues.company.trim()}` : '',
-    formValues.service?.trim() ? `Service: ${formValues.service.trim()}` : '',
-    formValues.budget?.trim() ? `Budget: ${formValues.budget.trim()}` : '',
-    formValues.timeline?.trim() ? `Timeline: ${formValues.timeline.trim()}` : '',
     formValues.subject?.trim() ? `Subject: ${formValues.subject.trim()}` : '',
     formValues.message?.trim() ? `Message: ${formValues.message.trim().slice(0, 700)}` : '',
   ].filter(Boolean);
 
   if (fields.length === 0) {
     return `https://wa.me/${digits}?text=${encodeURIComponent(
-      "Hi Harsh, I'd like to discuss a project."
+      "Hi Harsh, I'd like to connect regarding an opportunity."
     )}`;
   }
 
   const lines = [
     'Hi Harsh,',
     leadId
-      ? `I just submitted an enquiry on your portfolio (Ref: ${leadId}).`
-      : 'I would like to discuss a project with you.',
+      ? `I just sent a message via your portfolio (Ref: ${leadId}).`
+      : 'I would like to connect with you.',
     '',
     ...fields,
     '',
-    'Looking forward to discussing this with you.',
+    'Looking forward to hearing from you.',
   ];
 
   return `https://wa.me/${digits}?text=${encodeURIComponent(lines.join('\n'))}`;
@@ -194,17 +186,13 @@ function Contact({ prefillSubject = '', prefillService = '', onClearPrefill, onN
     }
 
     if (!phoneVal) {
-      nextErrors.phone = 'Please enter your phone number.';
+      nextErrors.phone = 'Please enter your contact number.';
     } else if (!PHONE_CHAR_PATTERN.test(phoneVal) || phoneDigits.length < 7 || phoneDigits.length > 15) {
-      nextErrors.phone = 'Please enter a valid phone number (7–15 digits).';
-    }
-
-    if (!form.service) {
-      nextErrors.service = 'Please select an interested service.';
+      nextErrors.phone = 'Please enter a valid contact number (7–15 digits).';
     }
 
     if (!msgVal) {
-      nextErrors.message = 'Please describe your project or enquiry.';
+      nextErrors.message = 'Please enter your message.';
     } else if (msgVal.length < 10) {
       nextErrors.message = 'Message should be at least 10 characters long.';
     }
@@ -274,10 +262,10 @@ function Contact({ prefillSubject = '', prefillService = '', onClearPrefill, onN
         fullName: form.fullName.trim(),
         email: form.email.trim(),
         phone: form.phone.trim(),
-        company: form.company.trim(),
-        service: form.service,
-        budget: form.budget,
-        timeline: form.timeline,
+        company: '',
+        service: form.service || 'General Enquiry',
+        budget: '',
+        timeline: '',
         subject: form.subject.trim(),
         message: form.message.trim(),
         website: form.website,
@@ -360,36 +348,41 @@ function Contact({ prefillSubject = '', prefillService = '', onClearPrefill, onN
   };
 
   return (
-    <section id="contact" className="section py-10 md:py-14" aria-label="Contact section">
+    <section id="contact" className="section py-7 md:py-10" aria-label="Contact section">
       <div className="container">
         <ScrollReveal>
-          <SectionHeading
-            eyebrow={CONTACT_CONFIG.eyebrow}
-            title={CONTACT_CONFIG.heading}
-            subtitle={CONTACT_CONFIG.subtitle}
-          />
+          <div className="flex flex-col items-center text-center mb-4 md:mb-5">
+            <span className="section-eyebrow inline-flex items-center gap-1.5 px-2.5 py-0.5 mb-2 rounded-full font-mono text-[10px] font-semibold uppercase tracking-[0.08em]">
+              {CONTACT_CONFIG.eyebrow}
+            </span>
+            <h2 className="font-display text-[clamp(1.42rem,2.2vw,1.82rem)] font-bold leading-tight tracking-[-0.025em] gradient-text">
+              {CONTACT_CONFIG.heading}
+            </h2>
+            <span
+              className="mt-1.5 h-[3px] w-14 rounded-full shadow-[var(--glow-soft)]"
+              style={{ background: 'var(--accent-gradient)' }}
+              aria-hidden="true"
+            />
+          </div>
         </ScrollReveal>
 
-        <div className="contact-grid">
-          {/* Left Card: Preserved Exactly */}
-          <ScrollReveal>
-            <aside className="contact-info-card glass-card">
-              <div className="contact-info-card__head">
+        <div className="contact-grid contact-grid--compact">
+          {/* Left Card: Compact Get in Touch */}
+          <ScrollReveal direction="left" delay={30}>
+            <aside className="contact-info-card contact-info-card--compact glass-card">
+              <div className="contact-info-card__head-row">
                 <h3 className="contact-info-card__title">Get in Touch</h3>
-                <span className="contact-availability">
+                <span className="contact-availability contact-availability--compact">
                   <span className="contact-availability__dot" aria-hidden="true" />
-                  <span>Available for immediate work</span>
+                  <span>Available</span>
                 </span>
-                <p className="contact-info-card__desc">
-                  Open to frontend development roles, React projects, and custom freelance websites.
-                </p>
               </div>
 
-              <div className="contact-items">
+              <div className="contact-items contact-items--compact">
                 {/* Email (click-to-copy) */}
                 <button
                   type="button"
-                  className={`contact-item contact-item--interactive ${
+                  className={`contact-item contact-item--interactive contact-item--compact ${
                     copiedKey === 'email' ? 'contact-item--copied' : ''
                   }`}
                   onClick={() =>
@@ -397,22 +390,22 @@ function Contact({ prefillSubject = '', prefillService = '', onClearPrefill, onN
                   }
                   aria-label={`Copy email address ${emailDisplay}`}
                 >
-                  <span className="contact-item__icon" aria-hidden="true">
-                    <Mail size={18} />
+                  <span className="contact-item__icon contact-item__icon--compact" aria-hidden="true">
+                    <Mail size={15} />
                   </span>
                   <span className="contact-item__body">
                     <span className="contact-item__label">Email</span>
-                    <span className="contact-item__value">{emailDisplay}</span>
+                    <span className="contact-item__value contact-item__value--compact">{emailDisplay}</span>
                   </span>
                   {PERSONAL_INFO.email && (
                     <span className="contact-item__feedback" aria-hidden="true">
                       {copiedKey === 'email' ? (
                         <span className="contact-copied-pill">
-                          <Check size={12} />
+                          <Check size={11} />
                           Copied
                         </span>
                       ) : (
-                        <Copy size={14} className="contact-item__copy-icon" />
+                        <Copy size={13} className="contact-item__copy-icon" />
                       )}
                     </span>
                   )}
@@ -420,7 +413,7 @@ function Contact({ prefillSubject = '', prefillService = '', onClearPrefill, onN
 
                 {/* Phone / WhatsApp (click-to-copy + Call & WhatsApp chips) */}
                 <div
-                  className={`contact-item contact-item--interactive contact-item--phone ${
+                  className={`contact-item contact-item--interactive contact-item--phone contact-item--compact ${
                     copiedKey === 'phone' ? 'contact-item--copied' : ''
                   }`}
                 >
@@ -430,12 +423,12 @@ function Contact({ prefillSubject = '', prefillService = '', onClearPrefill, onN
                     onClick={() => handleCopy('phone', formattedPhone, 'Phone number')}
                     aria-label={`Copy phone number ${formattedPhone}`}
                   >
-                    <span className="contact-item__icon" aria-hidden="true">
-                      <Phone size={18} />
+                    <span className="contact-item__icon contact-item__icon--compact" aria-hidden="true">
+                      <Phone size={15} />
                     </span>
                     <span className="contact-item__body">
-                      <span className="contact-item__label">Phone / WhatsApp</span>
-                      <span className="contact-item__value contact-item__value--flag">
+                      <span className="contact-item__label">Phone</span>
+                      <span className="contact-item__value contact-item__value--flag contact-item__value--compact">
                         <IndiaFlagBadge />
                         <span>{formattedPhone}</span>
                       </span>
@@ -443,22 +436,22 @@ function Contact({ prefillSubject = '', prefillService = '', onClearPrefill, onN
                     <span className="contact-item__feedback" aria-hidden="true">
                       {copiedKey === 'phone' ? (
                         <span className="contact-copied-pill">
-                          <Check size={12} />
+                          <Check size={11} />
                           Copied
                         </span>
                       ) : (
-                        <Copy size={14} className="contact-item__copy-icon" />
+                        <Copy size={13} className="contact-item__copy-icon" />
                       )}
                     </span>
                   </button>
 
-                  <div className="contact-quick-actions" aria-label="Quick phone actions">
+                  <div className="contact-quick-actions contact-quick-actions--compact" aria-label="Quick phone actions">
                     <a
                       href={`tel:+91${rawPhone}`}
                       className="contact-action-chip"
                       aria-label={`Call ${formattedPhone}`}
                     >
-                      <Phone size={12} aria-hidden="true" />
+                      <Phone size={11} aria-hidden="true" />
                       <span>Call</span>
                     </a>
                     <a
@@ -468,27 +461,26 @@ function Contact({ prefillSubject = '', prefillService = '', onClearPrefill, onN
                       className="contact-action-chip contact-action-chip--whatsapp"
                       aria-label={`Chat on WhatsApp with ${formattedPhone}`}
                     >
-                      <FaWhatsapp size={13} aria-hidden="true" />
+                      <FaWhatsapp size={12} aria-hidden="true" />
                       <span>WhatsApp</span>
                     </a>
                   </div>
                 </div>
 
                 {/* Location */}
-                <div className="contact-item contact-item--interactive">
-                  <span className="contact-item__icon" aria-hidden="true">
-                    <MapPin size={18} />
+                <div className="contact-item contact-item--interactive contact-item--compact">
+                  <span className="contact-item__icon contact-item__icon--compact" aria-hidden="true">
+                    <MapPin size={15} />
                   </span>
                   <div className="contact-item__body">
                     <span className="contact-item__label">Location</span>
-                    <span className="contact-item__value">{PERSONAL_INFO.location}</span>
+                    <span className="contact-item__value contact-item__value--compact">{PERSONAL_INFO.location}</span>
                   </div>
                 </div>
               </div>
 
-              <div className="contact-socials-block">
-                <span className="contact-item__label">Social Profiles</span>
-                <div className="social-links">
+              <div className="contact-socials-block contact-socials-block--compact">
+                <div className="social-links social-links--compact">
                   {PERSONAL_INFO.socials.map((social) => {
                     const Icon = SOCIAL_ICON_MAP[social.id] || FaGithub;
                     return (
@@ -497,13 +489,13 @@ function Contact({ prefillSubject = '', prefillService = '', onClearPrefill, onN
                         href={social.url || '#contact'}
                         target={social.url ? '_blank' : undefined}
                         rel={social.url ? 'noopener noreferrer' : undefined}
-                        className="social-link"
+                        className="social-link social-link--compact"
                         onClick={(event) => handleSocialClick(event, social)}
                       >
-                        <Icon size={15} aria-hidden="true" />
+                        <Icon size={14} aria-hidden="true" />
                         <span>{social.label}</span>
                         <ArrowUpRight
-                          size={13}
+                          size={11}
                           className="social-link__ext"
                           aria-hidden="true"
                         />
@@ -515,10 +507,10 @@ function Contact({ prefillSubject = '', prefillService = '', onClearPrefill, onN
             </aside>
           </ScrollReveal>
 
-          {/* Right Card: Backend-Connected Enquiry Form */}
-          <ScrollReveal delay={40}>
-            <div className="contact-form-card glass-card">
-              <form className="contact-form" onSubmit={handleSubmit} noValidate>
+          {/* Right Card: Compact Backend-Connected Enquiry Form */}
+          <ScrollReveal direction="right" delay={110}>
+            <div className="contact-form-card contact-form-card--compact glass-card">
+              <form className="contact-form contact-form--compact" onSubmit={handleSubmit} noValidate>
                 {/* Hidden honeypot field against spam bots */}
                 <div className="form-honeypot" aria-hidden="true">
                   <label htmlFor="contact-website">Leave this field empty</label>
@@ -533,17 +525,17 @@ function Contact({ prefillSubject = '', prefillService = '', onClearPrefill, onN
                   />
                 </div>
 
-                <div className="form-row">
+                <div className="form-row form-row--compact">
                   <div className="form-field">
                     <label htmlFor="contact-fullName" className="form-label">
-                      Full Name <span className="form-required" aria-hidden="true">*</span>
+                      Name <span className="form-required" aria-hidden="true">*</span>
                     </label>
                     <input
                       id="contact-fullName"
                       name="fullName"
                       type="text"
                       className={`form-input ${errors.fullName ? 'form-input--error' : ''}`}
-                      placeholder="Your full name"
+                      placeholder="Name"
                       value={form.fullName}
                       onChange={handleChange}
                       autoComplete="name"
@@ -555,14 +547,14 @@ function Contact({ prefillSubject = '', prefillService = '', onClearPrefill, onN
 
                   <div className="form-field">
                     <label htmlFor="contact-email" className="form-label">
-                      Email Address <span className="form-required" aria-hidden="true">*</span>
+                      Email <span className="form-required" aria-hidden="true">*</span>
                     </label>
                     <input
                       id="contact-email"
                       name="email"
                       type="email"
                       className={`form-input ${errors.email ? 'form-input--error' : ''}`}
-                      placeholder="you@example.com"
+                      placeholder="you@email.com"
                       value={form.email}
                       onChange={handleChange}
                       autoComplete="email"
@@ -573,10 +565,10 @@ function Contact({ prefillSubject = '', prefillService = '', onClearPrefill, onN
                   </div>
                 </div>
 
-                <div className="form-row">
+                <div className="form-row form-row--compact">
                   <div className="form-field">
                     <label htmlFor="contact-phone" className="form-label">
-                      Phone Number <span className="form-required" aria-hidden="true">*</span>
+                      Contact Number <span className="form-required" aria-hidden="true">*</span>
                     </label>
                     <input
                       id="contact-phone"
@@ -594,100 +586,15 @@ function Contact({ prefillSubject = '', prefillService = '', onClearPrefill, onN
                   </div>
 
                   <div className="form-field">
-                    <label htmlFor="contact-company" className="form-label">
-                      Company / Business <span className="form-optional">(Optional)</span>
-                    </label>
-                    <input
-                      id="contact-company"
-                      name="company"
-                      type="text"
-                      className={`form-input ${errors.company ? 'form-input--error' : ''}`}
-                      placeholder="Your company or brand"
-                      value={form.company}
-                      onChange={handleChange}
-                      autoComplete="organization"
-                      aria-invalid={Boolean(errors.company)}
-                    />
-                    {errors.company && <span className="form-error">{errors.company}</span>}
-                  </div>
-                </div>
-
-                <div className="form-row">
-                  <div className="form-field">
-                    <label htmlFor="contact-service" className="form-label">
-                      Interested Service <span className="form-required" aria-hidden="true">*</span>
-                    </label>
-                    <select
-                      id="contact-service"
-                      name="service"
-                      className={`form-input form-select ${errors.service ? 'form-input--error' : ''}`}
-                      value={form.service}
-                      onChange={handleChange}
-                      required
-                      aria-invalid={Boolean(errors.service)}
-                    >
-                      <option value="">Select a service...</option>
-                      {CONTACT_SERVICES.map((svc) => (
-                        <option key={svc} value={svc}>
-                          {svc}
-                        </option>
-                      ))}
-                    </select>
-                    {errors.service && <span className="form-error">{errors.service}</span>}
-                  </div>
-
-                  <div className="form-field">
-                    <label htmlFor="contact-budget" className="form-label">
-                      Project Budget <span className="form-optional">(Optional)</span>
-                    </label>
-                    <select
-                      id="contact-budget"
-                      name="budget"
-                      className="form-input form-select"
-                      value={form.budget}
-                      onChange={handleChange}
-                    >
-                      <option value="">Select budget range...</option>
-                      {CONTACT_BUDGETS.map((item) => (
-                        <option key={item} value={item}>
-                          {item}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                <div className="form-row">
-                  <div className="form-field">
-                    <label htmlFor="contact-timeline" className="form-label">
-                      Project Timeline <span className="form-optional">(Optional)</span>
-                    </label>
-                    <select
-                      id="contact-timeline"
-                      name="timeline"
-                      className="form-input form-select"
-                      value={form.timeline}
-                      onChange={handleChange}
-                    >
-                      <option value="">Select expected timeline...</option>
-                      {CONTACT_TIMELINES.map((item) => (
-                        <option key={item} value={item}>
-                          {item}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="form-field">
                     <label htmlFor="contact-subject" className="form-label">
-                      Subject <span className="form-optional">(Optional)</span>
+                      Subject
                     </label>
                     <input
                       id="contact-subject"
                       name="subject"
                       type="text"
                       className="form-input"
-                      placeholder="Brief title for your enquiry"
+                      placeholder="What's this about?"
                       value={form.subject}
                       onChange={handleChange}
                     />
@@ -696,13 +603,13 @@ function Contact({ prefillSubject = '', prefillService = '', onClearPrefill, onN
 
                 <div className="form-field">
                   <label htmlFor="contact-message" className="form-label">
-                    Project Description / Message <span className="form-required" aria-hidden="true">*</span>
+                    Message <span className="form-required" aria-hidden="true">*</span>
                   </label>
                   <textarea
                     id="contact-message"
                     name="message"
                     className={`form-textarea ${errors.message ? 'form-textarea--error' : ''}`}
-                    placeholder="Tell me about your project, goals, or requirements..."
+                    placeholder="Your Messages"
                     value={form.message}
                     onChange={handleChange}
                     required
@@ -758,12 +665,12 @@ function Contact({ prefillSubject = '', prefillService = '', onClearPrefill, onN
                 <Button
                   type="submit"
                   variant="primary"
-                  className="btn--full"
-                  iconRight={<Send size={16} />}
+                  className="btn--full contact-submit-btn"
+                  iconRight={<Send size={15} />}
                   disabled={submitting}
                   aria-busy={submitting}
                 >
-                  {submitting ? 'Submitting Enquiry...' : 'Send Message'}
+                  {submitting ? 'Submitting...' : 'Send Message'}
                 </Button>
               </form>
             </div>
